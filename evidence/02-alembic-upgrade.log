@@ -1,0 +1,11 @@
+evidence/02-alembic-upgrade.log
+DSN: postgresql+psycopg://***@***:5433/***
+python: Python 3.11.9 (python.exe)
+schema: ch2771_verify
+commands:
+  alembic upgrade head
+
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, Baseline CRM stubs: crm_company, crm_lead, crm_interaction.
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, crm_opportunity: the recruitment opportunity table plus two back-references.

@@ -1,0 +1,13 @@
+evidence/01-environment.log
+DSN: postgresql+psycopg://***@***:5433/***
+python: Python 3.11.9 (python.exe)
+schema: ch2771_verify
+commands:
+  importlib.metadata.version() for SQLAlchemy/alembic/psycopg/pytest
+  SELECT version(), pg_extension
+
+interpreter : Python 3.11.9
+platform    : Windows-10-10.0.26300-SP0
+packages    : SQLAlchemy==2.0.36, alembic==1.14.0, psycopg==3.2.3, pytest==8.3.4
+server      : PostgreSQL 16.16 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 12.3.0 20230508 (Anolis OS 12.3.0-15), 64-bit
+pgvector    : 0.8.7

@@ -1,0 +1,124 @@
+evidence/06-explain.log
+DSN: postgresql+psycopg://***@***:5433/***
+python: Python 3.11.9 (python.exe)
+schema: ch2771_verify
+commands:
+  python scripts/explain_demo.py
+
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, Baseline CRM stubs: crm_company, crm_lead, crm_interaction.
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, crm_opportunity: the recruitment opportunity table plus two back-references.
+DSN      : postgresql+psycopg://***@***:5433/***
+schema   : ch2771_verify_explain
+orgs     : 40
+rows     : 20000
+
+==============================================================================
+environment
+==============================================================================
+server   : PostgreSQL 16.16 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 12.3.0 20230508 (Anolis OS 12.3.0-15), 64-bit
+pgvector : 0.8.7
+
+==============================================================================
+seeded data
+==============================================================================
+opportunities : 20000
+
+==============================================================================
+indexes
+==============================================================================
+ix_crm_opportunity_org_company
+    CREATE INDEX ix_crm_opportunity_org_company ON ch2771_verify_explain.crm_opportunity USING btree (org_id, company_id)
+ix_crm_opportunity_org_owner_stage
+    CREATE INDEX ix_crm_opportunity_org_owner_stage ON ch2771_verify_explain.crm_opportunity USING btree (org_id, owner_user_id, stage)
+ix_crm_opportunity_org_stage_close
+    CREATE INDEX ix_crm_opportunity_org_stage_close ON ch2771_verify_explain.crm_opportunity USING btree (org_id, stage, expected_close_date)
+
+==============================================================================
+query targets: one real row per index
+==============================================================================
+Q1 org=86c44862-5ddc-4a9c-b1f7-e68802ba87cd stage=proposal close 2026-01-31..2026-05-31
+Q2 org=0c3d751f-c14a-4f68-bc54-a2b5be592f5c owner=14f8e454-f602-409d-bab5-cf53bd416d74 stage=negotiation
+Q3 org=0c3d751f-c14a-4f68-bc54-a2b5be592f5c company=3dc7eb0c-ab91-45a6-b062-a6da76fbbb58
+Q4 name=Fictional opportunity 000005 lost_reason=price
+
+==============================================================================
+Q1 stage + expected close date (planner default)
+==============================================================================
+-- Q1 as the planner chooses
+--   SELECT id, name FROM crm_opportunity WHERE org_id = '86c44862-5ddc-4a9c-b1f7-e68802ba87cd' AND stage = 'proposal' AND expected_close_date BETWEEN DATE '2026-01-31' AND DATE '2026-05-31'
+   Bitmap Heap Scan on crm_opportunity  (cost=5.14..165.86 rows=56 width=45) (actual time=0.041..0.237 rows=167 loops=1)
+     Recheck Cond: ((org_id = '86c44862-5ddc-4a9c-b1f7-e68802ba87cd'::uuid) AND ((stage)::text = 'proposal'::text) AND (expected_close_date >= '2026-01-31'::date) AND (expected_close_date <= '2026-05-31'::date))
+     Heap Blocks: exact=167
+     Buffers: shared hit=169
+     ->  Bitmap Index Scan on ix_crm_opportunity_org_stage_close  (cost=0.00..5.13 rows=56 width=0) (actual time=0.020..0.020 rows=167 loops=1)
+           Index Cond: ((org_id = '86c44862-5ddc-4a9c-b1f7-e68802ba87cd'::uuid) AND ((stage)::text = 'proposal'::text) AND (expected_close_date >= '2026-01-31'::date) AND (expected_close_date <= '2026-05-31'::date))
+           Buffers: shared hit=2
+   Planning:
+     Buffers: shared hit=9
+   Planning Time: 0.152 ms
+   Execution Time: 0.264 ms
+
+
+==============================================================================
+Q1 stage + expected close date (enable_seqscan = off)
+==============================================================================
+-- Q1 with sequential scans discouraged
+--   SELECT id, name FROM crm_opportunity WHERE org_id = '86c44862-5ddc-4a9c-b1f7-e68802ba87cd' AND stage = 'proposal' AND expected_close_date BETWEEN DATE '2026-01-31' AND DATE '2026-05-31'
+   Bitmap Heap Scan on crm_opportunity  (cost=5.14..165.86 rows=56 width=45) (actual time=0.047..0.239 rows=167 loops=1)
+     Recheck Cond: ((org_id = '86c44862-5ddc-4a9c-b1f7-e68802ba87cd'::uuid) AND ((stage)::text = 'proposal'::text) AND (expected_close_date >= '2026-01-31'::date) AND (expected_close_date <= '2026-05-31'::date))
+     Heap Blocks: exact=167
+     Buffers: shared hit=169
+     ->  Bitmap Index Scan on ix_crm_opportunity_org_stage_close  (cost=0.00..5.13 rows=56 width=0) (actual time=0.023..0.024 rows=167 loops=1)
+           Index Cond: ((org_id = '86c44862-5ddc-4a9c-b1f7-e68802ba87cd'::uuid) AND ((stage)::text = 'proposal'::text) AND (expected_close_date >= '2026-01-31'::date) AND (expected_close_date <= '2026-05-31'::date))
+           Buffers: shared hit=2
+   Planning Time: 0.087 ms
+   Execution Time: 0.262 ms
+
+
+==============================================================================
+Q2 owner + stage
+==============================================================================
+-- Q2 as the planner chooses
+--   SELECT id, name FROM crm_opportunity WHERE org_id = '0c3d751f-c14a-4f68-bc54-a2b5be592f5c' AND owner_user_id = '14f8e454-f602-409d-bab5-cf53bd416d74' AND stage = 'negotiation'
+   Bitmap Heap Scan on crm_opportunity  (cost=4.33..15.67 rows=3 width=45) (actual time=0.030..0.075 rows=34 loops=1)
+     Recheck Cond: ((org_id = '0c3d751f-c14a-4f68-bc54-a2b5be592f5c'::uuid) AND (owner_user_id = '14f8e454-f602-409d-bab5-cf53bd416d74'::uuid) AND ((stage)::text = 'negotiation'::text))
+     Heap Blocks: exact=34
+     Buffers: shared hit=36
+     ->  Bitmap Index Scan on ix_crm_opportunity_org_owner_stage  (cost=0.00..4.32 rows=3 width=0) (actual time=0.022..0.022 rows=34 loops=1)
+           Index Cond: ((org_id = '0c3d751f-c14a-4f68-bc54-a2b5be592f5c'::uuid) AND (owner_user_id = '14f8e454-f602-409d-bab5-cf53bd416d74'::uuid) AND ((stage)::text = 'negotiation'::text))
+           Buffers: shared hit=2
+   Planning Time: 0.071 ms
+   Execution Time: 0.092 ms
+
+
+==============================================================================
+Q3 company
+==============================================================================
+-- Q3 as the planner chooses
+--   SELECT id, name FROM crm_opportunity WHERE org_id = '0c3d751f-c14a-4f68-bc54-a2b5be592f5c' AND company_id = '3dc7eb0c-ab91-45a6-b062-a6da76fbbb58'
+   Bitmap Heap Scan on crm_opportunity  (cost=4.42..50.25 rows=13 width=45) (actual time=0.137..0.606 rows=500 loops=1)
+     Recheck Cond: ((org_id = '0c3d751f-c14a-4f68-bc54-a2b5be592f5c'::uuid) AND (company_id = '3dc7eb0c-ab91-45a6-b062-a6da76fbbb58'::uuid))
+     Heap Blocks: exact=488
+     Buffers: shared hit=490
+     ->  Bitmap Index Scan on ix_crm_opportunity_org_company  (cost=0.00..4.42 rows=13 width=0) (actual time=0.080..0.080 rows=500 loops=1)
+           Index Cond: ((org_id = '0c3d751f-c14a-4f68-bc54-a2b5be592f5c'::uuid) AND (company_id = '3dc7eb0c-ab91-45a6-b062-a6da76fbbb58'::uuid))
+           Buffers: shared hit=2
+   Planning Time: 0.078 ms
+   Execution Time: 0.638 ms
+
+
+==============================================================================
+Q4 reverse control: no pipeline index can serve this filter
+==============================================================================
+-- Q4 with sequential scans discouraged
+--   SELECT id FROM crm_opportunity WHERE name = 'Fictional opportunity 000005' AND lost_reason = 'price'
+   Seq Scan on crm_opportunity  (cost=10000000000.00..10000000788.00 rows=1 width=16) (actual time=0.014..3.993 rows=1 loops=1)
+     Filter: (((name)::text = 'Fictional opportunity 000005'::text) AND ((lost_reason)::text = 'price'::text))
+     Rows Removed by Filter: 19999
+     Buffers: shared hit=488
+   Planning Time: 0.072 ms
+   Execution Time: 4.018 ms
+
+schema ch2771_verify_explain dropped

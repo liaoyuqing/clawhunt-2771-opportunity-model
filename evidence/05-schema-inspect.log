@@ -1,0 +1,107 @@
+evidence/05-schema-inspect.log
+DSN: postgresql+psycopg://***@***:5433/***
+python: Python 3.11.9 (python.exe)
+schema: ch2771_verify
+commands:
+  python scripts/inspect_schema.py
+
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, Baseline CRM stubs: crm_company, crm_lead, crm_interaction.
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, crm_opportunity: the recruitment opportunity table plus two back-references.
+DSN    : postgresql+psycopg://***@***:5433/***
+schema : ch2771_verify_inspect
+
+==============================================================================
+database and extensions
+==============================================================================
+  PostgreSQL 16.16 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 12.3.0 20230508 (Anolis OS 12.3.0-15), 64-bit
+  *** | ch2771_verify_inspect
+  pg_trgm | 1.6
+  pgcrypto | 1.3
+  plpgsql | 1.0
+  vector | 0.8.7
+  0002
+
+==============================================================================
+crm_opportunity columns
+==============================================================================
+  name                             | type                        | null | default
+  id                               | uuid                        | NO   | gen_random_uuid()
+  org_id                           | uuid                        | NO   | 
+  site_id                          | uuid                        | YES  | 
+  created_at                       | timestamp with time zone    | NO   | now()
+  created_by                       | uuid                        | YES  | 
+  updated_at                       | timestamp with time zone    | NO   | now()
+  deleted_at                       | timestamp with time zone    | YES  | 
+  company_id                       | uuid                        | NO   | 
+  lead_id                          | uuid                        | YES  | 
+  name                             | character varying(100)      | NO   | 
+  owner_user_id                    | uuid                        | NO   | 
+  stage                            | character varying(20)       | NO   | 'discovery'::character varying
+  stage_changed_at                 | timestamp with time zone    | NO   | now()
+  expected_first_year_amount_fen   | bigint(64,0)                | YES  | 
+  membership_tier                  | character varying(20)       | YES  | 
+  space_type                       | character varying(20)       | YES  | 
+  seats_needed                     | integer(32,0)               | YES  | 
+  area_sqm                         | numeric(8,2)                | YES  | 
+  expected_move_in_date            | date                        | YES  | 
+  expected_close_date              | date                        | YES  | 
+  win_probability                  | smallint(16,0)              | YES  | 
+  lost_reason                      | character varying(20)       | YES  | 
+  closed_at                        | timestamp with time zone    | YES  | 
+  merged_into_id                   | uuid                        | YES  | 
+
+==============================================================================
+constraints on crm_opportunity
+==============================================================================
+  [c] ck_crm_opportunity_amount_non_negative
+        CHECK (((expected_first_year_amount_fen IS NULL) OR (expected_first_year_amount_fen >= 0)))
+  [c] ck_crm_opportunity_area_non_negative
+        CHECK (((area_sqm IS NULL) OR (area_sqm >= (0)::numeric)))
+  [c] ck_crm_opportunity_lost_reason_enum
+        CHECK (((lost_reason IS NULL) OR ((lost_reason)::text = ANY ((ARRAY['price'::character varying, 'location'::character varying, 'space'::character varying, 'competitor'::character varying, 'timing'::character varying, 'other'::character varying])::text[]))))
+  [c] ck_crm_opportunity_membership_tier_enum
+        CHECK (((membership_tier IS NULL) OR ((membership_tier)::text = ANY ((ARRAY['flex'::character varying, 'standard'::character varying, 'premium'::character varying, 'strategic'::character varying])::text[]))))
+  [c] ck_crm_opportunity_seats_non_negative
+        CHECK (((seats_needed IS NULL) OR (seats_needed >= 0)))
+  [c] ck_crm_opportunity_space_type_enum
+        CHECK (((space_type IS NULL) OR ((space_type)::text = ANY ((ARRAY['hot_desk'::character varying, 'fixed_desk'::character varying, 'private_office'::character varying, 'suite'::character varying])::text[]))))
+  [c] ck_crm_opportunity_stage_enum
+        CHECK (((stage)::text = ANY ((ARRAY['discovery'::character varying, 'site_visit'::character varying, 'proposal'::character varying, 'negotiation'::character varying, 'won'::character varying, 'lost'::character varying])::text[])))
+  [c] ck_crm_opportunity_stage_lost_requires_reason
+        CHECK ((((stage)::text <> 'lost'::text) OR (lost_reason IS NOT NULL)))
+  [c] ck_crm_opportunity_win_probability_range
+        CHECK (((win_probability IS NULL) OR ((win_probability >= 0) AND (win_probability <= 100))))
+  [f] fk_crm_opportunity_company_id_crm_company
+        FOREIGN KEY (company_id) REFERENCES crm_company(id)
+  [f] fk_crm_opportunity_lead_id_crm_lead
+        FOREIGN KEY (lead_id) REFERENCES crm_lead(id)
+  [f] fk_crm_opportunity_merged_into_id_crm_opportunity
+        FOREIGN KEY (merged_into_id) REFERENCES crm_opportunity(id)
+  [p] pk_crm_opportunity
+        PRIMARY KEY (id)
+
+==============================================================================
+indexes on crm_opportunity
+==============================================================================
+  CREATE INDEX ix_crm_opportunity_org_company ON ch2771_verify_inspect.crm_opportunity USING btree (org_id, company_id)
+  CREATE INDEX ix_crm_opportunity_org_owner_stage ON ch2771_verify_inspect.crm_opportunity USING btree (org_id, owner_user_id, stage)
+  CREATE INDEX ix_crm_opportunity_org_stage_close ON ch2771_verify_inspect.crm_opportunity USING btree (org_id, stage, expected_close_date)
+  CREATE UNIQUE INDEX pk_crm_opportunity ON ch2771_verify_inspect.crm_opportunity USING btree (id)
+
+==============================================================================
+foreign keys in the schema (all tables)
+==============================================================================
+  fk_crm_interaction_opportunity_id_crm_opportunity  (crm_interaction -> crm_opportunity)
+        FOREIGN KEY (opportunity_id) REFERENCES crm_opportunity(id) ON DELETE SET NULL
+  fk_crm_lead_converted_opportunity_id_crm_opportunity  (crm_lead -> crm_opportunity)
+        FOREIGN KEY (converted_opportunity_id) REFERENCES crm_opportunity(id) ON DELETE SET NULL
+  fk_crm_opportunity_company_id_crm_company  (crm_opportunity -> crm_company)
+        FOREIGN KEY (company_id) REFERENCES crm_company(id)
+  fk_crm_opportunity_lead_id_crm_lead  (crm_opportunity -> crm_lead)
+        FOREIGN KEY (lead_id) REFERENCES crm_lead(id)
+  fk_crm_opportunity_merged_into_id_crm_opportunity  (crm_opportunity -> crm_opportunity)
+        FOREIGN KEY (merged_into_id) REFERENCES crm_opportunity(id)
+
+schema ch2771_verify_inspect dropped

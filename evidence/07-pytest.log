@@ -1,0 +1,4023 @@
+evidence/07-pytest.log
+DSN: postgresql+psycopg://***@***:5433/***
+python: Python 3.11.9 (python.exe)
+schema: ch2771_verify
+commands:
+  python -m pytest -v
+
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-8.3.4, pluggy-1.7.0 -- <path>
+cachedir: .pytest_cache
+hypothesis profile 'default'
+metadata: {'Python': '3.11.9', 'Platform': 'Windows-10-10.0.26300-SP0', 'Packages': {'pytest': '8.3.4', 'pluggy': '1.7.0'}, 'Plugins': {'hypothesis': '6.170.27', 'cov': '6.0.0', 'html': '4.2.0', 'metadata': '3.1.1', 'playwright': '0.10.0', 'randomly': '3.16.0', 'rerunfailures': '16.7', 'timeout': '2.3.1', 'xdist': '3.6.1', 'schemathesis': '4.35.0', 'Faker': '40.69.0', 'anyio': '4.15.1', 'hydra-core': '1.3.2', 'typeguard': '4.5.2'}, 'JAVA_HOME': '<path>
+Using --randomly-seed=366445754
+rootdir: <path>
+configfile: pytest.ini
+testpaths: tests
+plugins: hypothesis-6.170.27, cov-6.0.0, html-4.2.0, metadata-3.1.1, playwright-0.10.0, randomly-3.16.0, rerunfailures-16.7, timeout-2.3.1, xdist-3.6.1, schemathesis-4.35.0, Faker-40.69.0, anyio-4.15.1, hydra-core-1.3.2, typeguard-4.5.2
+collecting ... collected 26 items
+
+tests/test_ac1_migration_roundtrip.py::test_alembic_check_reports_no_drift FAILED [  3%]
+tests/test_ac1_migration_roundtrip.py::test_upgrade_downgrade_upgrade_round_trip FAILED [  7%]
+tests/test_ac1_migration_roundtrip.py::test_upgrade_head_creates_opportunity_table FAILED [ 11%]
+tests/test_ac1_migration_roundtrip.py::test_stub_tables_exist_for_the_foreign_keys FAILED [ 15%]
+tests/test_ac1_migration_roundtrip.py::test_upgrade_head_uses_expected_column_types FAILED [ 19%]
+tests/test_ac1_migration_roundtrip.py::test_downgrade_base_removes_the_opportunity_table FAILED [ 23%]
+tests/test_ac2_lost_reason_check.py::test_lost_without_reason_is_rejected FAILED [ 26%]
+tests/test_ac2_lost_reason_check.py::test_unknown_stage_is_rejected FAILED [ 30%]
+tests/test_ac2_lost_reason_check.py::test_unknown_lost_reason_is_rejected FAILED [ 34%]
+tests/test_ac2_lost_reason_check.py::test_open_stage_without_reason_is_accepted FAILED [ 38%]
+tests/test_ac2_lost_reason_check.py::test_lost_with_reason_is_accepted FAILED [ 42%]
+tests/test_ac2_lost_reason_check.py::test_win_probability_outside_range_is_rejected FAILED [ 46%]
+tests/test_ac4_foreign_keys.py::test_both_foreign_keys_are_removed_after_downgrade FAILED [ 50%]
+tests/test_ac4_foreign_keys.py::test_valid_pointers_are_accepted FAILED  [ 53%]
+tests/test_ac4_foreign_keys.py::test_foreign_keys_are_enforced_after_upgrade FAILED [ 57%]
+tests/test_ac4_foreign_keys.py::test_both_foreign_keys_exist_after_upgrade FAILED [ 61%]
+tests/test_ac3_amount_bigint.py::test_negative_seats_and_area_are_rejected FAILED [ 65%]
+tests/test_ac3_amount_bigint.py::test_amount_column_is_bigint FAILED     [ 69%]
+tests/test_ac3_amount_bigint.py::test_amount_above_int32_is_accepted FAILED [ 73%]
+tests/test_ac3_amount_bigint.py::test_negative_amount_is_rejected FAILED [ 76%]
+tests/test_ac3_amount_bigint.py::test_zero_amount_is_accepted FAILED     [ 80%]
+tests/test_indexes.py::test_unindexed_column_does_not_use_a_pipeline_index FAILED [ 84%]
+tests/test_indexes.py::test_three_pipeline_indexes_exist_with_declared_columns FAILED [ 88%]
+tests/test_indexes.py::test_company_query_uses_the_company_index FAILED  [ 92%]
+tests/test_indexes.py::test_stage_close_query_uses_the_stage_close_index FAILED [ 96%]
+tests/test_indexes.py::test_owner_stage_query_uses_the_owner_stage_index FAILED [100%]
+
+================================== FAILURES ===================================
+_____________________ test_alembic_check_reports_no_drift _____________________
+
+migrated = <tests.conftest.MigrationHarness object at 0x0000022690909F10>
+
+    def test_alembic_check_reports_no_drift(migrated: MigrationHarness) -> None:
+        """``alembic check`` raises when autogenerate would emit anything; it must not."""
+>       migrated.check()
+
+tests\test_ac1_migration_roundtrip.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\conftest.py:67: in check
+    command.check(cfg)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+config = <alembic.config.Config object at 0x0000022691B95DD0>
+
+    def check(config: "Config") -> None:
+        """Check if revision command with autogenerate has pending upgrade ops.
+    
+        :param config: a :class:`.Config` object.
+    
+        .. versionadded:: 1.9.0
+    
+        """
+    
+        script_directory = ScriptDirectory.from_config(config)
+    
+        command_args = dict(
+            message=None,
+            autogenerate=True,
+            sql=False,
+            head="head",
+            splice=False,
+            branch_label=None,
+            version_path=None,
+            rev_id=None,
+            depends_on=None,
+        )
+        revision_context = autogen.RevisionContext(
+            config,
+            script_directory,
+            command_args,
+        )
+    
+        def retrieve_migrations(rev, context):
+            revision_context.run_autogenerate(rev, context)
+            return []
+    
+        with EnvironmentContext(
+            config,
+            script_directory,
+            fn=retrieve_migrations,
+            as_sql=False,
+            template_args=revision_context.template_args,
+            revision_context=revision_context,
+        ):
+            script_directory.run_env()
+    
+        # the revision_context now has MigrationScript structure(s) present.
+    
+        migration_script = revision_context.generated_revisions[-1]
+        diffs = []
+        for upgrade_ops in migration_script.upgrade_ops_list:
+            diffs.extend(upgrade_ops.as_diffs())
+    
+        if diffs:
+>           raise util.AutogenerateDiffsDetected(
+                f"New upgrade operations detected: {diffs}"
+            )
+E           alembic.util.exc.AutogenerateDiffsDetected: New upgrade operations detected: [('add_table', Table('crm_company', MetaData(), Column('name', String(length=200), table=<crm_company>, nullable=False), Column('id', UUID(), table=<crm_company>, primary_key=True, nullable=False, default=CallableColumnDefault(<function uuid4 at 0x00000226909BBE20>), server_default=DefaultClause(<sqlalchemy.sql.elements.TextClause object at 0x00000226919A1E50>, for_update=False)), Column('org_id', UUID(), table=<crm_company>, nullable=False), Column('site_id', UUID(), table=<crm_company>), Column('created_at', DateTime(timezone=True), table=<crm_company>, nullable=False, server_default=DefaultClause(<sqlalchemy.sql.functions.now at 0x226919a0b90; now>, for_update=False)), Column('created_by', UUID(), table=<crm_company>), Column('updated_at', DateTime(timezone=True), table=<crm_company>, nullable=False, onupdate=ColumnElementColumnDefault(<sqlalchemy.sql.functions.now at 0x226919a3a10; now>), server_default=DefaultClause(<sqlalchemy.sql.functions.now at 0x226919a22d0; now>, for_update=False)), Column('deleted_at', DateTime(timezone=True), table=<crm_company>), schema=None)), ('add_table', Table('crm_lead', MetaData(), Column('contact_name', String(length=120), table=<crm_lead>), Column('converted_opportunity_id', UUID(), ForeignKey('crm_opportunity.id'), table=<crm_lead>), Column('id', UUID(), table=<crm_lead>, primary_key=True, nullable=False, default=CallableColumnDefault(<function uuid4 at 0x00000226909BBE20>), server_default=DefaultClause(<sqlalchemy.sql.elements.TextClause object at 0x00000226919A1E50>, for_update=False)), Column('org_id', UUID(), table=<crm_lead>, nullable=False), Column('site_id', UUID(), table=<crm_lead>), Column('created_at', DateTime(timezone=True), table=<crm_lead>, nullable=False, server_default=DefaultClause(<sqlalchemy.sql.functions.now at 0x226919a0b90; now>, for_update=False)), Column('created_by', UUID(), table=<crm_lead>), Column('updated_at', DateTime(timezone=True), table=<crm_lead>, nullable=False, onupdate=ColumnElementColumnDefault(<sqlalchemy.sql.functions.now at 0x226919a3a10; now>), server_default=DefaultClause(<sqlalchemy.sql.functions.now at 0x226919a22d0; now>, for_update=False)), Column('deleted_at', DateTime(timezone=True), table=<crm_lead>), schema=None)), ('add_table', Table('crm_opportunity', MetaData(), Column('company_id', UUID(), ForeignKey('crm_company.id'), table=<crm_opportunity>, nullable=False), Column('lead_id', UUID(), ForeignKey('crm_lead.id'), table=<crm_opportunity>), Column('name', String(length=100), table=<crm_opportunity>, nullable=False), Column('owner_user_id', UUID(), table=<crm_opportunity>, nullable=False), Column('stage', Enum('discovery', 'site_visit', 'proposal', 'negotiation', 'won', 'lost', name='opportunitystage', native_enum=False, length=20), table=<crm_opportunity>, nullable=False, default=ScalarElementColumnDefault(<OpportunityStage.DISCOVERY: 'discovery'>), server_default=DefaultClause(<sqlalchemy.sql.elements.TextClause object at 0x00000226919B9510>, for_update=False)), Column('stage_changed_at', DateTime(timezone=True), table=<crm_opportunity>, nullable=False, server_default=DefaultClause(<sqlalchemy.sql.functions.now at 0x226919c4550; now>, for_update=False)), Column('expected_first_year_amount_fen', BigInteger(), table=<crm_opportunity>), Column('membership_tier', Enum('flex', 'standard', 'premium', 'strategic', name='membershiptier', native_enum=False, length=20), table=<crm_opportunity>), Column('space_type', Enum('hot_desk', 'fixed_desk', 'private_office', 'suite', name='spacetype', native_enum=False, length=20), table=<crm_opportunity>), Column('seats_needed', Integer(), table=<crm_opportunity>), Column('area_sqm', Numeric(precision=8, scale=2), table=<crm_opportunity>), Column('expected_move_in_date', Date(), table=<crm_opportunity>), Column('expected_close_date', Date(), table=<crm_opportunity>), Column('win_probability', SmallInteger(), table=<crm_opportunity>), Column('lost_reason', Enum('price', 'location', 'space', 'competitor', 'timing', 'other', name='lostreason', native_enum=False, length=20), table=<crm_opportunity>), Column('closed_at', DateTime(timezone=True), table=<crm_opportunity>), Column('merged_into_id', UUID(), ForeignKey('crm_opportunity.id'), table=<crm_opportunity>), Column('id', UUID(), table=<crm_opportunity>, primary_key=True, nullable=False, default=CallableColumnDefault(<function uuid4 at 0x00000226909BBE20>), server_default=DefaultClause(<sqlalchemy.sql.elements.TextClause object at 0x00000226919A1E50>, for_update=False)), Column('org_id', UUID(), table=<crm_opportunity>, nullable=False), Column('site_id', UUID(), table=<crm_opportunity>), Column('created_at', DateTime(timezone=True), table=<crm_opportunity>, nullable=False, server_default=DefaultClause(<sqlalchemy.sql.functions.now at 0x226919a0b90; now>, for_update=False)), Column('created_by', UUID(), table=<crm_opportunity>), Column('updated_at', DateTime(timezone=True), table=<crm_opportunity>, nullable=False, onupdate=ColumnElementColumnDefault(<sqlalchemy.sql.functions.now at 0x226919a3a10; now>), server_default=DefaultClause(<sqlalchemy.sql.functions.now at 0x226919a22d0; now>, for_update=False)), Column('deleted_at', DateTime(timezone=True), table=<crm_opportunity>), schema=None)), ('add_index', Index('ix_crm_opportunity_org_company', Column('org_id', UUID(), table=<crm_opportunity>, nullable=False), Column('company_id', UUID(), table=<crm_opportunity>, nullable=False))), ('add_index', Index('ix_crm_opportunity_org_owner_stage', Column('org_id', UUID(), table=<crm_opportunity>, nullable=False), Column('owner_user_id', UUID(), table=<crm_opportunity>, nullable=False), Column('stage', Enum('discovery', 'site_visit', 'proposal', 'negotiation', 'won', 'lost', name='opportunitystage', native_enum=False, length=20), table=<crm_opportunity>, nullable=False, default=ScalarElementColumnDefault(<OpportunityStage.DISCOVERY: 'discovery'>), server_default=DefaultClause(<sqlalchemy.sql.elements.TextClause object at 0x00000226919B9510>, for_update=False)))), ('add_index', Index('ix_crm_opportunity_org_stage_close', Column('org_id', UUID(), table=<crm_opportunity>, nullable=False), Column('stage', Enum('discovery', 'site_visit', 'proposal', 'negotiation', 'won', 'lost', name='opportunitystage', native_enum=False, length=20), table=<crm_opportunity>, nullable=False, default=ScalarElementColumnDefault(<OpportunityStage.DISCOVERY: 'discovery'>), server_default=DefaultClause(<sqlalchemy.sql.elements.TextClause object at 0x00000226919B9510>, for_update=False)), Column('expected_close_date', Date(), table=<crm_opportunity>))), ('add_table', Table('crm_interaction', MetaData(), Column('channel', String(length=30), table=<crm_interaction>), Column('opportunity_id', UUID(), ForeignKey('crm_opportunity.id'), table=<crm_interaction>), Column('id', UUID(), table=<crm_interaction>, primary_key=True, nullable=False, default=CallableColumnDefault(<function uuid4 at 0x00000226909BBE20>), server_default=DefaultClause(<sqlalchemy.sql.elements.TextClause object at 0x00000226919A1E50>, for_update=False)), Column('org_id', UUID(), table=<crm_interaction>, nullable=False), Column('site_id', UUID(), table=<crm_interaction>), Column('created_at', DateTime(timezone=True), table=<crm_interaction>, nullable=False, server_default=DefaultClause(<sqlalchemy.sql.functions.now at 0x226919a0b90; now>, for_update=False)), Column('created_by', UUID(), table=<crm_interaction>), Column('updated_at', DateTime(timezone=True), table=<crm_interaction>, nullable=False, onupdate=ColumnElementColumnDefault(<sqlalchemy.sql.functions.now at 0x226919a3a10; now>), server_default=DefaultClause(<sqlalchemy.sql.functions.now at 0x226919a22d0; now>, for_update=False)), Column('deleted_at', DateTime(timezone=True), table=<crm_interaction>), schema=None))]
+
+<path> AutogenerateDiffsDetected
+---------------------------- Captured stderr setup ----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+---------------------------- Captured stderr call -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.autogenerate.compare] Detected added table 'crm_company'
+INFO  [alembic.autogenerate.compare] Detected added table 'crm_lead'
+INFO  [alembic.autogenerate.compare] Detected added table 'crm_opportunity'
+INFO  [alembic.autogenerate.compare] Detected added index ''ix_crm_opportunity_org_company'' on '('org_id', 'company_id')'
+INFO  [alembic.autogenerate.compare] Detected added index ''ix_crm_opportunity_org_owner_stage'' on '('org_id', 'owner_user_id', 'stage')'
+INFO  [alembic.autogenerate.compare] Detected added index ''ix_crm_opportunity_org_stage_close'' on '('org_id', 'stage', 'expected_close_date')'
+INFO  [alembic.autogenerate.compare] Detected added table 'crm_interaction'
+__________________ test_upgrade_downgrade_upgrade_round_trip __________________
+
+harness = <tests.conftest.MigrationHarness object at 0x00000226922815D0>
+
+    def test_upgrade_downgrade_upgrade_round_trip(harness: MigrationHarness) -> None:
+        """Two full cycles run without error and leave the table behind."""
+        for _ in range(2):
+            harness.upgrade("head")
+>           assert "crm_opportunity" in harness.tables()
+E           AssertionError: assert 'crm_opportunity' in set()
+E            +  where set() = tables()
+E            +    where tables = <tests.conftest.MigrationHarness object at 0x00000226922815D0>.tables
+
+tests\test_ac1_migration_roundtrip.py:77: AssertionError
+---------------------------- Captured stderr call -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+_________________ test_upgrade_head_creates_opportunity_table _________________
+
+migrated = <tests.conftest.MigrationHarness object at 0x0000022692269890>
+
+    def test_upgrade_head_creates_opportunity_table(migrated: MigrationHarness) -> None:
+        """After upgrade head the table and its alembic revision exist."""
+>       assert "crm_opportunity" in migrated.tables()
+E       AssertionError: assert 'crm_opportunity' in set()
+E        +  where set() = tables()
+E        +    where tables = <tests.conftest.MigrationHarness object at 0x0000022692269890>.tables
+
+tests\test_ac1_migration_roundtrip.py:38: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+_________________ test_stub_tables_exist_for_the_foreign_keys _________________
+
+migrated = <tests.conftest.MigrationHarness object at 0x00000226922B0890>
+
+    def test_stub_tables_exist_for_the_foreign_keys(migrated: MigrationHarness) -> None:
+        """The three CRM tables the opportunity row points at are present."""
+        tables = migrated.tables()
+>       assert {"crm_company", "crm_lead", "crm_interaction"} <= tables
+E       AssertionError: assert {'crm_company...', 'crm_lead'} <= set()
+E         
+E         Extra items in the left set:
+E         'crm_lead'
+E         'crm_company'
+E         'crm_interaction'
+
+tests\test_ac1_migration_roundtrip.py:93: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+________________ test_upgrade_head_uses_expected_column_types _________________
+
+migrated = <tests.conftest.MigrationHarness object at 0x000002269226C390>
+
+    def test_upgrade_head_uses_expected_column_types(migrated: MigrationHarness) -> None:
+        """Declared types survive the migration: fen is bigint, enums are varchar(20)."""
+        columns = migrated.columns("crm_opportunity")
+>       assert columns["expected_first_year_amount_fen"]["data_type"] == "bigint"
+E       KeyError: 'expected_first_year_amount_fen'
+
+tests\test_ac1_migration_roundtrip.py:46: KeyError
+---------------------------- Captured stderr setup ----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+______________ test_downgrade_base_removes_the_opportunity_table ______________
+
+harness = <tests.conftest.MigrationHarness object at 0x0000022692277D10>
+
+    def test_downgrade_base_removes_the_opportunity_table(harness: MigrationHarness) -> None:
+        """downgrade base returns the schema to the empty state."""
+        harness.upgrade("head")
+>       assert "crm_opportunity" in harness.tables()
+E       AssertionError: assert 'crm_opportunity' in set()
+E        +  where set() = tables()
+E        +    where tables = <tests.conftest.MigrationHarness object at 0x0000022692277D10>.tables
+
+tests\test_ac1_migration_roundtrip.py:67: AssertionError
+---------------------------- Captured stderr call -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+____________________ test_lost_without_reason_is_rejected _____________________
+
+self = <sqlalchemy.engine.base.Connection object at 0x0000022692303390>
+dialect = <sqlalchemy.dialects.postgresql.psycopg.PGDialect_psycopg object at 0x0000022692300CD0>
+context = <sqlalchemy.dialects.postgresql.psycopg.PGExecutionContext_psycopg object at 0x0000022692336290>
+statement = <sqlalchemy.dialects.postgresql.psycopg.PGCompiler_psycopg object at 0x00000226923362D0>
+parameters = [{'name': 'Fictional Member Company', 'org_id': UUID('c37fdb11-25ca-498b-b504-25a5bddf0373')}]
+
+    def _exec_single_context(
+        self,
+        dialect: Dialect,
+        context: ExecutionContext,
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+    ) -> CursorResult[Any]:
+        """continue the _execute_context() method for a single DBAPI
+        cursor.execute() or cursor.executemany() call.
+    
+        """
+        if dialect.bind_typing is BindTyping.SETINPUTSIZES:
+            generic_setinputsizes = context._prepare_set_input_sizes()
+    
+            if generic_setinputsizes:
+                try:
+                    dialect.do_set_input_sizes(
+                        context.cursor, generic_setinputsizes, context
+                    )
+                except BaseException as e:
+                    self._handle_dbapi_exception(
+                        e, str(statement), parameters, None, context
+                    )
+    
+        cursor, str_statement, parameters = (
+            context.cursor,
+            context.statement,
+            context.parameters,
+        )
+    
+        effective_parameters: Optional[_AnyExecuteParams]
+    
+        if not context.executemany:
+            effective_parameters = parameters[0]
+        else:
+            effective_parameters = parameters
+    
+        if self._has_events or self.engine._has_events:
+            for fn in self.dispatch.before_cursor_execute:
+                str_statement, effective_parameters = fn(
+                    self,
+                    cursor,
+                    str_statement,
+                    effective_parameters,
+                    context,
+                    context.executemany,
+                )
+    
+        if self._echo:
+            self._log_info(str_statement)
+    
+            stats = context._get_cache_stats()
+    
+            if not self.engine.hide_parameters:
+                self._log_info(
+                    "[%s] %r",
+                    stats,
+                    sql_util._repr_params(
+                        effective_parameters,
+                        batches=10,
+                        ismulti=context.executemany,
+                    ),
+                )
+            else:
+                self._log_info(
+                    "[%s] [SQL parameters hidden due to hide_parameters=True]",
+                    stats,
+                )
+    
+        evt_handled: bool = False
+        try:
+            if context.execute_style is ExecuteStyle.EXECUTEMANY:
+                effective_parameters = cast(
+                    "_CoreMultiExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_executemany:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_executemany(
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                    )
+            elif not effective_parameters and context.no_parameters:
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute_no_params:
+                        if fn(cursor, str_statement, context):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_execute_no_params(
+                        cursor, str_statement, context
+                    )
+            else:
+                effective_parameters = cast(
+                    "_CoreSingleExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+>                   self.dialect.do_execute(
+                        cursor, str_statement, effective_parameters, context
+                    )
+
+<path> 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x22692235dd0>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('c37fdb11-25ca-498b-b504-25a5bddf0373')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.UndefinedTable: relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+
+<path> UndefinedTable
+
+The above exception was the direct cause of the following exception:
+
+migrated = <tests.conftest.MigrationHarness object at 0x0000022692301D10>
+
+    def test_lost_without_reason_is_rejected(migrated) -> None:
+        """The database refuses a lost opportunity that has no reason."""
+        engine: Engine = migrated.engine
+        with pytest.raises(IntegrityError) as caught:
+>           insert_opportunity(engine, stage="lost", lost_reason=None)
+
+tests\test_ac2_lost_reason_check.py:17: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\support.py:59: in insert_opportunity
+    org_id, company_id = seed_company(engine)
+tests\support.py:44: in seed_company
+    company_id = conn.execute(
+<path> in execute
+    return meth(
+<path> in _execute_on_connection
+    return connection._execute_clauseelement(
+<path> in _execute_clauseelement
+    ret = self._execute_context(
+<path> in _execute_context
+    return self._exec_single_context(
+<path> in _exec_single_context
+    self._handle_dbapi_exception(
+<path> in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+<path> in _exec_single_context
+    self.dialect.do_execute(
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x22692235dd0>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('c37fdb11-25ca-498b-b504-25a5bddf0373')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedTable) relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+E           [SQL: 
+E                           INSERT INTO crm_company (org_id, name)
+E                           VALUES (%(org_id)s, %(name)s)
+E                           RETURNING id
+E                           ]
+E           [parameters: {'org_id': UUID('c37fdb11-25ca-498b-b504-25a5bddf0373'), 'name': 'Fictional Member Company'}]
+E           (Background on this error at: https://sqlalche.me/e/20/f405)
+
+<path> ProgrammingError
+---------------------------- Captured stderr setup ----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+_______________________ test_unknown_stage_is_rejected ________________________
+
+self = <sqlalchemy.engine.base.Connection object at 0x0000022692624190>
+dialect = <sqlalchemy.dialects.postgresql.psycopg.PGDialect_psycopg object at 0x0000022691D91E10>
+context = <sqlalchemy.dialects.postgresql.psycopg.PGExecutionContext_psycopg object at 0x0000022692249D10>
+statement = <sqlalchemy.dialects.postgresql.psycopg.PGCompiler_psycopg object at 0x0000022692248F10>
+parameters = [{'name': 'Fictional Member Company', 'org_id': UUID('a8683e23-0fb8-489e-a334-5b9397d42221')}]
+
+    def _exec_single_context(
+        self,
+        dialect: Dialect,
+        context: ExecutionContext,
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+    ) -> CursorResult[Any]:
+        """continue the _execute_context() method for a single DBAPI
+        cursor.execute() or cursor.executemany() call.
+    
+        """
+        if dialect.bind_typing is BindTyping.SETINPUTSIZES:
+            generic_setinputsizes = context._prepare_set_input_sizes()
+    
+            if generic_setinputsizes:
+                try:
+                    dialect.do_set_input_sizes(
+                        context.cursor, generic_setinputsizes, context
+                    )
+                except BaseException as e:
+                    self._handle_dbapi_exception(
+                        e, str(statement), parameters, None, context
+                    )
+    
+        cursor, str_statement, parameters = (
+            context.cursor,
+            context.statement,
+            context.parameters,
+        )
+    
+        effective_parameters: Optional[_AnyExecuteParams]
+    
+        if not context.executemany:
+            effective_parameters = parameters[0]
+        else:
+            effective_parameters = parameters
+    
+        if self._has_events or self.engine._has_events:
+            for fn in self.dispatch.before_cursor_execute:
+                str_statement, effective_parameters = fn(
+                    self,
+                    cursor,
+                    str_statement,
+                    effective_parameters,
+                    context,
+                    context.executemany,
+                )
+    
+        if self._echo:
+            self._log_info(str_statement)
+    
+            stats = context._get_cache_stats()
+    
+            if not self.engine.hide_parameters:
+                self._log_info(
+                    "[%s] %r",
+                    stats,
+                    sql_util._repr_params(
+                        effective_parameters,
+                        batches=10,
+                        ismulti=context.executemany,
+                    ),
+                )
+            else:
+                self._log_info(
+                    "[%s] [SQL parameters hidden due to hide_parameters=True]",
+                    stats,
+                )
+    
+        evt_handled: bool = False
+        try:
+            if context.execute_style is ExecuteStyle.EXECUTEMANY:
+                effective_parameters = cast(
+                    "_CoreMultiExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_executemany:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_executemany(
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                    )
+            elif not effective_parameters and context.no_parameters:
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute_no_params:
+                        if fn(cursor, str_statement, context):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_execute_no_params(
+                        cursor, str_statement, context
+                    )
+            else:
+                effective_parameters = cast(
+                    "_CoreSingleExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+>                   self.dialect.do_execute(
+                        cursor, str_statement, effective_parameters, context
+                    )
+
+<path> 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x22692236140>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('a8683e23-0fb8-489e-a334-5b9397d42221')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.UndefinedTable: relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+
+<path> UndefinedTable
+
+The above exception was the direct cause of the following exception:
+
+migrated = <tests.conftest.MigrationHarness object at 0x0000022692196850>
+
+    def test_unknown_stage_is_rejected(migrated) -> None:
+        """The stage column only accepts the six declared values."""
+        with pytest.raises(IntegrityError) as caught:
+>           insert_opportunity(migrated.engine, stage="paused")
+
+tests\test_ac2_lost_reason_check.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\support.py:59: in insert_opportunity
+    org_id, company_id = seed_company(engine)
+tests\support.py:44: in seed_company
+    company_id = conn.execute(
+<path> in execute
+    return meth(
+<path> in _execute_on_connection
+    return connection._execute_clauseelement(
+<path> in _execute_clauseelement
+    ret = self._execute_context(
+<path> in _execute_context
+    return self._exec_single_context(
+<path> in _exec_single_context
+    self._handle_dbapi_exception(
+<path> in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+<path> in _exec_single_context
+    self.dialect.do_execute(
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x22692236140>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('a8683e23-0fb8-489e-a334-5b9397d42221')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedTable) relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+E           [SQL: 
+E                           INSERT INTO crm_company (org_id, name)
+E                           VALUES (%(org_id)s, %(name)s)
+E                           RETURNING id
+E                           ]
+E           [parameters: {'org_id': UUID('a8683e23-0fb8-489e-a334-5b9397d42221'), 'name': 'Fictional Member Company'}]
+E           (Background on this error at: https://sqlalche.me/e/20/f405)
+
+<path> ProgrammingError
+---------------------------- Captured stderr setup ----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+____________________ test_unknown_lost_reason_is_rejected _____________________
+
+self = <sqlalchemy.engine.base.Connection object at 0x000002269217E710>
+dialect = <sqlalchemy.dialects.postgresql.psycopg.PGDialect_psycopg object at 0x000002269217F110>
+context = <sqlalchemy.dialects.postgresql.psycopg.PGExecutionContext_psycopg object at 0x0000022692D96010>
+statement = <sqlalchemy.dialects.postgresql.psycopg.PGCompiler_psycopg object at 0x0000022692348110>
+parameters = [{'name': 'Fictional Member Company', 'org_id': UUID('142c9ca1-3ccd-441a-88be-f0a00a2d6e25')}]
+
+    def _exec_single_context(
+        self,
+        dialect: Dialect,
+        context: ExecutionContext,
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+    ) -> CursorResult[Any]:
+        """continue the _execute_context() method for a single DBAPI
+        cursor.execute() or cursor.executemany() call.
+    
+        """
+        if dialect.bind_typing is BindTyping.SETINPUTSIZES:
+            generic_setinputsizes = context._prepare_set_input_sizes()
+    
+            if generic_setinputsizes:
+                try:
+                    dialect.do_set_input_sizes(
+                        context.cursor, generic_setinputsizes, context
+                    )
+                except BaseException as e:
+                    self._handle_dbapi_exception(
+                        e, str(statement), parameters, None, context
+                    )
+    
+        cursor, str_statement, parameters = (
+            context.cursor,
+            context.statement,
+            context.parameters,
+        )
+    
+        effective_parameters: Optional[_AnyExecuteParams]
+    
+        if not context.executemany:
+            effective_parameters = parameters[0]
+        else:
+            effective_parameters = parameters
+    
+        if self._has_events or self.engine._has_events:
+            for fn in self.dispatch.before_cursor_execute:
+                str_statement, effective_parameters = fn(
+                    self,
+                    cursor,
+                    str_statement,
+                    effective_parameters,
+                    context,
+                    context.executemany,
+                )
+    
+        if self._echo:
+            self._log_info(str_statement)
+    
+            stats = context._get_cache_stats()
+    
+            if not self.engine.hide_parameters:
+                self._log_info(
+                    "[%s] %r",
+                    stats,
+                    sql_util._repr_params(
+                        effective_parameters,
+                        batches=10,
+                        ismulti=context.executemany,
+                    ),
+                )
+            else:
+                self._log_info(
+                    "[%s] [SQL parameters hidden due to hide_parameters=True]",
+                    stats,
+                )
+    
+        evt_handled: bool = False
+        try:
+            if context.execute_style is ExecuteStyle.EXECUTEMANY:
+                effective_parameters = cast(
+                    "_CoreMultiExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_executemany:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_executemany(
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                    )
+            elif not effective_parameters and context.no_parameters:
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute_no_params:
+                        if fn(cursor, str_statement, context):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_execute_no_params(
+                        cursor, str_statement, context
+                    )
+            else:
+                effective_parameters = cast(
+                    "_CoreSingleExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+>                   self.dialect.do_execute(
+                        cursor, str_statement, effective_parameters, context
+                    )
+
+<path> 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x22690933480>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('142c9ca1-3ccd-441a-88be-f0a00a2d6e25')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.UndefinedTable: relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+
+<path> UndefinedTable
+
+The above exception was the direct cause of the following exception:
+
+migrated = <tests.conftest.MigrationHarness object at 0x0000022691D91010>
+
+    def test_unknown_lost_reason_is_rejected(migrated) -> None:
+        """The lost_reason column only accepts the six declared values."""
+        with pytest.raises(IntegrityError) as caught:
+>           insert_opportunity(migrated.engine, stage="lost", lost_reason="budget")
+
+tests\test_ac2_lost_reason_check.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\support.py:59: in insert_opportunity
+    org_id, company_id = seed_company(engine)
+tests\support.py:44: in seed_company
+    company_id = conn.execute(
+<path> in execute
+    return meth(
+<path> in _execute_on_connection
+    return connection._execute_clauseelement(
+<path> in _execute_clauseelement
+    ret = self._execute_context(
+<path> in _execute_context
+    return self._exec_single_context(
+<path> in _exec_single_context
+    self._handle_dbapi_exception(
+<path> in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+<path> in _exec_single_context
+    self.dialect.do_execute(
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x22690933480>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('142c9ca1-3ccd-441a-88be-f0a00a2d6e25')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedTable) relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+E           [SQL: 
+E                           INSERT INTO crm_company (org_id, name)
+E                           VALUES (%(org_id)s, %(name)s)
+E                           RETURNING id
+E                           ]
+E           [parameters: {'org_id': UUID('142c9ca1-3ccd-441a-88be-f0a00a2d6e25'), 'name': 'Fictional Member Company'}]
+E           (Background on this error at: https://sqlalche.me/e/20/f405)
+
+<path> ProgrammingError
+---------------------------- Captured stderr setup ----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+_________________ test_open_stage_without_reason_is_accepted __________________
+
+self = <sqlalchemy.engine.base.Connection object at 0x00000226925FFE10>
+dialect = <sqlalchemy.dialects.postgresql.psycopg.PGDialect_psycopg object at 0x000002269230B690>
+context = <sqlalchemy.dialects.postgresql.psycopg.PGExecutionContext_psycopg object at 0x00000226923175D0>
+statement = <sqlalchemy.dialects.postgresql.psycopg.PGCompiler_psycopg object at 0x0000022692316FD0>
+parameters = [{'name': 'Fictional Member Company', 'org_id': UUID('306c8937-77e6-48a1-8900-e7b703ce89bb')}]
+
+    def _exec_single_context(
+        self,
+        dialect: Dialect,
+        context: ExecutionContext,
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+    ) -> CursorResult[Any]:
+        """continue the _execute_context() method for a single DBAPI
+        cursor.execute() or cursor.executemany() call.
+    
+        """
+        if dialect.bind_typing is BindTyping.SETINPUTSIZES:
+            generic_setinputsizes = context._prepare_set_input_sizes()
+    
+            if generic_setinputsizes:
+                try:
+                    dialect.do_set_input_sizes(
+                        context.cursor, generic_setinputsizes, context
+                    )
+                except BaseException as e:
+                    self._handle_dbapi_exception(
+                        e, str(statement), parameters, None, context
+                    )
+    
+        cursor, str_statement, parameters = (
+            context.cursor,
+            context.statement,
+            context.parameters,
+        )
+    
+        effective_parameters: Optional[_AnyExecuteParams]
+    
+        if not context.executemany:
+            effective_parameters = parameters[0]
+        else:
+            effective_parameters = parameters
+    
+        if self._has_events or self.engine._has_events:
+            for fn in self.dispatch.before_cursor_execute:
+                str_statement, effective_parameters = fn(
+                    self,
+                    cursor,
+                    str_statement,
+                    effective_parameters,
+                    context,
+                    context.executemany,
+                )
+    
+        if self._echo:
+            self._log_info(str_statement)
+    
+            stats = context._get_cache_stats()
+    
+            if not self.engine.hide_parameters:
+                self._log_info(
+                    "[%s] %r",
+                    stats,
+                    sql_util._repr_params(
+                        effective_parameters,
+                        batches=10,
+                        ismulti=context.executemany,
+                    ),
+                )
+            else:
+                self._log_info(
+                    "[%s] [SQL parameters hidden due to hide_parameters=True]",
+                    stats,
+                )
+    
+        evt_handled: bool = False
+        try:
+            if context.execute_style is ExecuteStyle.EXECUTEMANY:
+                effective_parameters = cast(
+                    "_CoreMultiExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_executemany:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_executemany(
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                    )
+            elif not effective_parameters and context.no_parameters:
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute_no_params:
+                        if fn(cursor, str_statement, context):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_execute_no_params(
+                        cursor, str_statement, context
+                    )
+            else:
+                effective_parameters = cast(
+                    "_CoreSingleExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+>                   self.dialect.do_execute(
+                        cursor, str_statement, effective_parameters, context
+                    )
+
+<path> 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x22692237b60>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('306c8937-77e6-48a1-8900-e7b703ce89bb')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.UndefinedTable: relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+
+<path> UndefinedTable
+
+The above exception was the direct cause of the following exception:
+
+migrated = <tests.conftest.MigrationHarness object at 0x0000022692308F50>
+
+    def test_open_stage_without_reason_is_accepted(migrated) -> None:
+        """The CHECK is conditional: other stages need no reason."""
+        for stage in ("discovery", "site_visit", "proposal", "negotiation", "won"):
+>           assert insert_opportunity(migrated.engine, stage=stage) is not None
+
+tests\test_ac2_lost_reason_check.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\support.py:59: in insert_opportunity
+    org_id, company_id = seed_company(engine)
+tests\support.py:44: in seed_company
+    company_id = conn.execute(
+<path> in execute
+    return meth(
+<path> in _execute_on_connection
+    return connection._execute_clauseelement(
+<path> in _execute_clauseelement
+    ret = self._execute_context(
+<path> in _execute_context
+    return self._exec_single_context(
+<path> in _exec_single_context
+    self._handle_dbapi_exception(
+<path> in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+<path> in _exec_single_context
+    self.dialect.do_execute(
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x22692237b60>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('306c8937-77e6-48a1-8900-e7b703ce89bb')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedTable) relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+E           [SQL: 
+E                           INSERT INTO crm_company (org_id, name)
+E                           VALUES (%(org_id)s, %(name)s)
+E                           RETURNING id
+E                           ]
+E           [parameters: {'org_id': UUID('306c8937-77e6-48a1-8900-e7b703ce89bb'), 'name': 'Fictional Member Company'}]
+E           (Background on this error at: https://sqlalche.me/e/20/f405)
+
+<path> ProgrammingError
+---------------------------- Captured stderr setup ----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+______________________ test_lost_with_reason_is_accepted ______________________
+
+self = <sqlalchemy.engine.base.Connection object at 0x00000226925FFC90>
+dialect = <sqlalchemy.dialects.postgresql.psycopg.PGDialect_psycopg object at 0x0000022692E03290>
+context = <sqlalchemy.dialects.postgresql.psycopg.PGExecutionContext_psycopg object at 0x0000022692361710>
+statement = <sqlalchemy.dialects.postgresql.psycopg.PGCompiler_psycopg object at 0x0000022692360D10>
+parameters = [{'name': 'Fictional Member Company', 'org_id': UUID('6f077812-2bd3-4f27-a36f-2dd901d4aae2')}]
+
+    def _exec_single_context(
+        self,
+        dialect: Dialect,
+        context: ExecutionContext,
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+    ) -> CursorResult[Any]:
+        """continue the _execute_context() method for a single DBAPI
+        cursor.execute() or cursor.executemany() call.
+    
+        """
+        if dialect.bind_typing is BindTyping.SETINPUTSIZES:
+            generic_setinputsizes = context._prepare_set_input_sizes()
+    
+            if generic_setinputsizes:
+                try:
+                    dialect.do_set_input_sizes(
+                        context.cursor, generic_setinputsizes, context
+                    )
+                except BaseException as e:
+                    self._handle_dbapi_exception(
+                        e, str(statement), parameters, None, context
+                    )
+    
+        cursor, str_statement, parameters = (
+            context.cursor,
+            context.statement,
+            context.parameters,
+        )
+    
+        effective_parameters: Optional[_AnyExecuteParams]
+    
+        if not context.executemany:
+            effective_parameters = parameters[0]
+        else:
+            effective_parameters = parameters
+    
+        if self._has_events or self.engine._has_events:
+            for fn in self.dispatch.before_cursor_execute:
+                str_statement, effective_parameters = fn(
+                    self,
+                    cursor,
+                    str_statement,
+                    effective_parameters,
+                    context,
+                    context.executemany,
+                )
+    
+        if self._echo:
+            self._log_info(str_statement)
+    
+            stats = context._get_cache_stats()
+    
+            if not self.engine.hide_parameters:
+                self._log_info(
+                    "[%s] %r",
+                    stats,
+                    sql_util._repr_params(
+                        effective_parameters,
+                        batches=10,
+                        ismulti=context.executemany,
+                    ),
+                )
+            else:
+                self._log_info(
+                    "[%s] [SQL parameters hidden due to hide_parameters=True]",
+                    stats,
+                )
+    
+        evt_handled: bool = False
+        try:
+            if context.execute_style is ExecuteStyle.EXECUTEMANY:
+                effective_parameters = cast(
+                    "_CoreMultiExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_executemany:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_executemany(
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                    )
+            elif not effective_parameters and context.no_parameters:
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute_no_params:
+                        if fn(cursor, str_statement, context):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_execute_no_params(
+                        cursor, str_statement, context
+                    )
+            else:
+                effective_parameters = cast(
+                    "_CoreSingleExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+>                   self.dialect.do_execute(
+                        cursor, str_statement, effective_parameters, context
+                    )
+
+<path> 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x22692235b10>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('6f077812-2bd3-4f27-a36f-2dd901d4aae2')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.UndefinedTable: relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+
+<path> UndefinedTable
+
+The above exception was the direct cause of the following exception:
+
+migrated = <tests.conftest.MigrationHarness object at 0x0000022692E02490>
+
+    def test_lost_with_reason_is_accepted(migrated) -> None:
+        """A lost opportunity that carries a reason is stored."""
+>       opportunity_id = insert_opportunity(migrated.engine, stage="lost", lost_reason="price")
+
+tests\test_ac2_lost_reason_check.py:25: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\support.py:59: in insert_opportunity
+    org_id, company_id = seed_company(engine)
+tests\support.py:44: in seed_company
+    company_id = conn.execute(
+<path> in execute
+    return meth(
+<path> in _execute_on_connection
+    return connection._execute_clauseelement(
+<path> in _execute_clauseelement
+    ret = self._execute_context(
+<path> in _execute_context
+    return self._exec_single_context(
+<path> in _exec_single_context
+    self._handle_dbapi_exception(
+<path> in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+<path> in _exec_single_context
+    self.dialect.do_execute(
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x22692235b10>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('6f077812-2bd3-4f27-a36f-2dd901d4aae2')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedTable) relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+E           [SQL: 
+E                           INSERT INTO crm_company (org_id, name)
+E                           VALUES (%(org_id)s, %(name)s)
+E                           RETURNING id
+E                           ]
+E           [parameters: {'org_id': UUID('6f077812-2bd3-4f27-a36f-2dd901d4aae2'), 'name': 'Fictional Member Company'}]
+E           (Background on this error at: https://sqlalche.me/e/20/f405)
+
+<path> ProgrammingError
+---------------------------- Captured stderr setup ----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+_______________ test_win_probability_outside_range_is_rejected ________________
+
+self = <sqlalchemy.engine.base.Connection object at 0x0000022692907790>
+dialect = <sqlalchemy.dialects.postgresql.psycopg.PGDialect_psycopg object at 0x0000022692905A10>
+context = <sqlalchemy.dialects.postgresql.psycopg.PGExecutionContext_psycopg object at 0x0000022692CD15D0>
+statement = <sqlalchemy.dialects.postgresql.psycopg.PGCompiler_psycopg object at 0x0000022692CD0510>
+parameters = [{'name': 'Fictional Member Company', 'org_id': UUID('4cc4f247-d96c-403c-90de-e62e0c53a202')}]
+
+    def _exec_single_context(
+        self,
+        dialect: Dialect,
+        context: ExecutionContext,
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+    ) -> CursorResult[Any]:
+        """continue the _execute_context() method for a single DBAPI
+        cursor.execute() or cursor.executemany() call.
+    
+        """
+        if dialect.bind_typing is BindTyping.SETINPUTSIZES:
+            generic_setinputsizes = context._prepare_set_input_sizes()
+    
+            if generic_setinputsizes:
+                try:
+                    dialect.do_set_input_sizes(
+                        context.cursor, generic_setinputsizes, context
+                    )
+                except BaseException as e:
+                    self._handle_dbapi_exception(
+                        e, str(statement), parameters, None, context
+                    )
+    
+        cursor, str_statement, parameters = (
+            context.cursor,
+            context.statement,
+            context.parameters,
+        )
+    
+        effective_parameters: Optional[_AnyExecuteParams]
+    
+        if not context.executemany:
+            effective_parameters = parameters[0]
+        else:
+            effective_parameters = parameters
+    
+        if self._has_events or self.engine._has_events:
+            for fn in self.dispatch.before_cursor_execute:
+                str_statement, effective_parameters = fn(
+                    self,
+                    cursor,
+                    str_statement,
+                    effective_parameters,
+                    context,
+                    context.executemany,
+                )
+    
+        if self._echo:
+            self._log_info(str_statement)
+    
+            stats = context._get_cache_stats()
+    
+            if not self.engine.hide_parameters:
+                self._log_info(
+                    "[%s] %r",
+                    stats,
+                    sql_util._repr_params(
+                        effective_parameters,
+                        batches=10,
+                        ismulti=context.executemany,
+                    ),
+                )
+            else:
+                self._log_info(
+                    "[%s] [SQL parameters hidden due to hide_parameters=True]",
+                    stats,
+                )
+    
+        evt_handled: bool = False
+        try:
+            if context.execute_style is ExecuteStyle.EXECUTEMANY:
+                effective_parameters = cast(
+                    "_CoreMultiExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_executemany:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_executemany(
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                    )
+            elif not effective_parameters and context.no_parameters:
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute_no_params:
+                        if fn(cursor, str_statement, context):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_execute_no_params(
+                        cursor, str_statement, context
+                    )
+            else:
+                effective_parameters = cast(
+                    "_CoreSingleExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+>                   self.dialect.do_execute(
+                        cursor, str_statement, effective_parameters, context
+                    )
+
+<path> 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x226909335e0>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('4cc4f247-d96c-403c-90de-e62e0c53a202')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.UndefinedTable: relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+
+<path> UndefinedTable
+
+The above exception was the direct cause of the following exception:
+
+migrated = <tests.conftest.MigrationHarness object at 0x0000022692906110>
+
+    def test_win_probability_outside_range_is_rejected(migrated) -> None:
+        """win_probability is bounded to 0..100 by a CHECK constraint."""
+        engine: Engine = migrated.engine
+        for value in (-1, 101):
+            with pytest.raises(IntegrityError) as caught:
+>               insert_opportunity(engine, win_probability=value)
+
+tests\test_ac2_lost_reason_check.py:54: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\support.py:59: in insert_opportunity
+    org_id, company_id = seed_company(engine)
+tests\support.py:44: in seed_company
+    company_id = conn.execute(
+<path> in execute
+    return meth(
+<path> in _execute_on_connection
+    return connection._execute_clauseelement(
+<path> in _execute_clauseelement
+    ret = self._execute_context(
+<path> in _execute_context
+    return self._exec_single_context(
+<path> in _exec_single_context
+    self._handle_dbapi_exception(
+<path> in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+<path> in _exec_single_context
+    self.dialect.do_execute(
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x226909335e0>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('4cc4f247-d96c-403c-90de-e62e0c53a202')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedTable) relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+E           [SQL: 
+E                           INSERT INTO crm_company (org_id, name)
+E                           VALUES (%(org_id)s, %(name)s)
+E                           RETURNING id
+E                           ]
+E           [parameters: {'org_id': UUID('4cc4f247-d96c-403c-90de-e62e0c53a202'), 'name': 'Fictional Member Company'}]
+E           (Background on this error at: https://sqlalche.me/e/20/f405)
+
+<path> ProgrammingError
+---------------------------- Captured stderr setup ----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+_____________ test_both_foreign_keys_are_removed_after_downgrade ______________
+
+harness = <tests.conftest.MigrationHarness object at 0x0000022692589C10>
+
+    def test_both_foreign_keys_are_removed_after_downgrade(harness: MigrationHarness) -> None:
+        """downgrade base drops the constraints and the columns that carried them."""
+        harness.upgrade("head")
+>       assert set(foreign_keys(harness.engine)) >= {FK_INTERACTION, FK_LEAD_CONVERTED}
+E       AssertionError: assert set() >= {'fk_crm_inte..._opportunity'}
+E         
+E         Extra items in the right set:
+E         'fk_crm_interaction_opportunity_id_crm_opportunity'
+E         'fk_crm_lead_converted_opportunity_id_crm_opportunity'
+
+tests\test_ac4_foreign_keys.py:65: AssertionError
+---------------------------- Captured stderr call -----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+______________________ test_valid_pointers_are_accepted _______________________
+
+self = <sqlalchemy.engine.base.Connection object at 0x00000226922B0650>
+dialect = <sqlalchemy.dialects.postgresql.psycopg.PGDialect_psycopg object at 0x0000022692300950>
+context = <sqlalchemy.dialects.postgresql.psycopg.PGExecutionContext_psycopg object at 0x00000226926A82D0>
+statement = <sqlalchemy.dialects.postgresql.psycopg.PGCompiler_psycopg object at 0x00000226926AB810>
+parameters = [{'name': 'Fictional Member Company', 'org_id': UUID('b0b213eb-bdc1-43a0-b100-eac3c3b13402')}]
+
+    def _exec_single_context(
+        self,
+        dialect: Dialect,
+        context: ExecutionContext,
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+    ) -> CursorResult[Any]:
+        """continue the _execute_context() method for a single DBAPI
+        cursor.execute() or cursor.executemany() call.
+    
+        """
+        if dialect.bind_typing is BindTyping.SETINPUTSIZES:
+            generic_setinputsizes = context._prepare_set_input_sizes()
+    
+            if generic_setinputsizes:
+                try:
+                    dialect.do_set_input_sizes(
+                        context.cursor, generic_setinputsizes, context
+                    )
+                except BaseException as e:
+                    self._handle_dbapi_exception(
+                        e, str(statement), parameters, None, context
+                    )
+    
+        cursor, str_statement, parameters = (
+            context.cursor,
+            context.statement,
+            context.parameters,
+        )
+    
+        effective_parameters: Optional[_AnyExecuteParams]
+    
+        if not context.executemany:
+            effective_parameters = parameters[0]
+        else:
+            effective_parameters = parameters
+    
+        if self._has_events or self.engine._has_events:
+            for fn in self.dispatch.before_cursor_execute:
+                str_statement, effective_parameters = fn(
+                    self,
+                    cursor,
+                    str_statement,
+                    effective_parameters,
+                    context,
+                    context.executemany,
+                )
+    
+        if self._echo:
+            self._log_info(str_statement)
+    
+            stats = context._get_cache_stats()
+    
+            if not self.engine.hide_parameters:
+                self._log_info(
+                    "[%s] %r",
+                    stats,
+                    sql_util._repr_params(
+                        effective_parameters,
+                        batches=10,
+                        ismulti=context.executemany,
+                    ),
+                )
+            else:
+                self._log_info(
+                    "[%s] [SQL parameters hidden due to hide_parameters=True]",
+                    stats,
+                )
+    
+        evt_handled: bool = False
+        try:
+            if context.execute_style is ExecuteStyle.EXECUTEMANY:
+                effective_parameters = cast(
+                    "_CoreMultiExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_executemany:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_executemany(
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                    )
+            elif not effective_parameters and context.no_parameters:
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute_no_params:
+                        if fn(cursor, str_statement, context):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_execute_no_params(
+                        cursor, str_statement, context
+                    )
+            else:
+                effective_parameters = cast(
+                    "_CoreSingleExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+>                   self.dialect.do_execute(
+                        cursor, str_statement, effective_parameters, context
+                    )
+
+<path> 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x2269236b320>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('b0b213eb-bdc1-43a0-b100-eac3c3b13402')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.UndefinedTable: relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+
+<path> UndefinedTable
+
+The above exception was the direct cause of the following exception:
+
+migrated = <tests.conftest.MigrationHarness object at 0x0000022691D9F210>
+
+    def test_valid_pointers_are_accepted(migrated: MigrationHarness) -> None:
+        """Both columns accept a real opportunity id."""
+        engine = migrated.engine
+>       org_id, _ = seed_company(engine)
+
+tests\test_ac4_foreign_keys.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\support.py:44: in seed_company
+    company_id = conn.execute(
+<path> in execute
+    return meth(
+<path> in _execute_on_connection
+    return connection._execute_clauseelement(
+<path> in _execute_clauseelement
+    ret = self._execute_context(
+<path> in _execute_context
+    return self._exec_single_context(
+<path> in _exec_single_context
+    self._handle_dbapi_exception(
+<path> in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+<path> in _exec_single_context
+    self.dialect.do_execute(
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x2269236b320>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('b0b213eb-bdc1-43a0-b100-eac3c3b13402')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedTable) relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+E           [SQL: 
+E                           INSERT INTO crm_company (org_id, name)
+E                           VALUES (%(org_id)s, %(name)s)
+E                           RETURNING id
+E                           ]
+E           [parameters: {'org_id': UUID('b0b213eb-bdc1-43a0-b100-eac3c3b13402'), 'name': 'Fictional Member Company'}]
+E           (Background on this error at: https://sqlalche.me/e/20/f405)
+
+<path> ProgrammingError
+---------------------------- Captured stderr setup ----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+________________ test_foreign_keys_are_enforced_after_upgrade _________________
+
+self = <sqlalchemy.engine.base.Connection object at 0x0000022692E011D0>
+dialect = <sqlalchemy.dialects.postgresql.psycopg.PGDialect_psycopg object at 0x0000022692912310>
+context = <sqlalchemy.dialects.postgresql.psycopg.PGExecutionContext_psycopg object at 0x0000022692655E50>
+statement = <sqlalchemy.dialects.postgresql.psycopg.PGCompiler_psycopg object at 0x0000022692655ED0>
+parameters = [{'opp': UUID('ab0e5ece-b7da-40d0-aaee-19571a1bb3e3'), 'org': UUID('3f4aec0f-7b1d-4385-ac09-17d8fd2aebf4')}]
+
+    def _exec_single_context(
+        self,
+        dialect: Dialect,
+        context: ExecutionContext,
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+    ) -> CursorResult[Any]:
+        """continue the _execute_context() method for a single DBAPI
+        cursor.execute() or cursor.executemany() call.
+    
+        """
+        if dialect.bind_typing is BindTyping.SETINPUTSIZES:
+            generic_setinputsizes = context._prepare_set_input_sizes()
+    
+            if generic_setinputsizes:
+                try:
+                    dialect.do_set_input_sizes(
+                        context.cursor, generic_setinputsizes, context
+                    )
+                except BaseException as e:
+                    self._handle_dbapi_exception(
+                        e, str(statement), parameters, None, context
+                    )
+    
+        cursor, str_statement, parameters = (
+            context.cursor,
+            context.statement,
+            context.parameters,
+        )
+    
+        effective_parameters: Optional[_AnyExecuteParams]
+    
+        if not context.executemany:
+            effective_parameters = parameters[0]
+        else:
+            effective_parameters = parameters
+    
+        if self._has_events or self.engine._has_events:
+            for fn in self.dispatch.before_cursor_execute:
+                str_statement, effective_parameters = fn(
+                    self,
+                    cursor,
+                    str_statement,
+                    effective_parameters,
+                    context,
+                    context.executemany,
+                )
+    
+        if self._echo:
+            self._log_info(str_statement)
+    
+            stats = context._get_cache_stats()
+    
+            if not self.engine.hide_parameters:
+                self._log_info(
+                    "[%s] %r",
+                    stats,
+                    sql_util._repr_params(
+                        effective_parameters,
+                        batches=10,
+                        ismulti=context.executemany,
+                    ),
+                )
+            else:
+                self._log_info(
+                    "[%s] [SQL parameters hidden due to hide_parameters=True]",
+                    stats,
+                )
+    
+        evt_handled: bool = False
+        try:
+            if context.execute_style is ExecuteStyle.EXECUTEMANY:
+                effective_parameters = cast(
+                    "_CoreMultiExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_executemany:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_executemany(
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                    )
+            elif not effective_parameters and context.no_parameters:
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute_no_params:
+                        if fn(cursor, str_statement, context):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_execute_no_params(
+                        cursor, str_statement, context
+                    )
+            else:
+                effective_parameters = cast(
+                    "_CoreSingleExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+>                   self.dialect.do_execute(
+                        cursor, str_statement, effective_parameters, context
+                    )
+
+<path> 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x2269236b530>
+query = 'INSERT INTO crm_interaction (org_id, opportunity_id) VALUES (%(org)s, %(opp)s)'
+params = {'opp': UUID('ab0e5ece-b7da-40d0-aaee-19571a1bb3e3'), 'org': UUID('3f4aec0f-7b1d-4385-ac09-17d8fd2aebf4')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.UndefinedTable: relation "crm_interaction" does not exist
+E           LINE 1: INSERT INTO crm_interaction (org_id, opportunity_id) VALUES ...
+E                               ^
+
+<path> UndefinedTable
+
+The above exception was the direct cause of the following exception:
+
+migrated = <tests.conftest.MigrationHarness object at 0x0000022692911F90>
+
+    def test_foreign_keys_are_enforced_after_upgrade(migrated: MigrationHarness) -> None:
+        """A dangling pointer is refused by the database."""
+        engine = migrated.engine
+        with pytest.raises(IntegrityError) as caught:
+            with engine.begin() as conn:
+>               conn.execute(
+                    text("INSERT INTO crm_interaction (org_id, opportunity_id) VALUES (:org, :opp)"),
+                    {"org": uuid.uuid4(), "opp": uuid.uuid4()},
+                )
+
+tests\test_ac4_foreign_keys.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<path> in execute
+    return meth(
+<path> in _execute_on_connection
+    return connection._execute_clauseelement(
+<path> in _execute_clauseelement
+    ret = self._execute_context(
+<path> in _execute_context
+    return self._exec_single_context(
+<path> in _exec_single_context
+    self._handle_dbapi_exception(
+<path> in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+<path> in _exec_single_context
+    self.dialect.do_execute(
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x2269236b530>
+query = 'INSERT INTO crm_interaction (org_id, opportunity_id) VALUES (%(org)s, %(opp)s)'
+params = {'opp': UUID('ab0e5ece-b7da-40d0-aaee-19571a1bb3e3'), 'org': UUID('3f4aec0f-7b1d-4385-ac09-17d8fd2aebf4')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedTable) relation "crm_interaction" does not exist
+E           LINE 1: INSERT INTO crm_interaction (org_id, opportunity_id) VALUES ...
+E                               ^
+E           [SQL: INSERT INTO crm_interaction (org_id, opportunity_id) VALUES (%(org)s, %(opp)s)]
+E           [parameters: {'org': UUID('3f4aec0f-7b1d-4385-ac09-17d8fd2aebf4'), 'opp': UUID('ab0e5ece-b7da-40d0-aaee-19571a1bb3e3')}]
+E           (Background on this error at: https://sqlalche.me/e/20/f405)
+
+<path> ProgrammingError
+---------------------------- Captured stderr setup ----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+_________________ test_both_foreign_keys_exist_after_upgrade __________________
+
+migrated = <tests.conftest.MigrationHarness object at 0x0000022692A75D50>
+
+    def test_both_foreign_keys_exist_after_upgrade(migrated: MigrationHarness) -> None:
+        """The two constraints are present and point at crm_opportunity."""
+        keys = foreign_keys(migrated.engine)
+        for name in (FK_INTERACTION, FK_LEAD_CONVERTED):
+>           assert name in keys, sorted(keys)
+E           AssertionError: []
+E           assert 'fk_crm_interaction_opportunity_id_crm_opportunity' in {}
+
+tests\test_ac4_foreign_keys.py:22: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+__________________ test_negative_seats_and_area_are_rejected __________________
+
+self = <sqlalchemy.engine.base.Connection object at 0x000002269264ED10>
+dialect = <sqlalchemy.dialects.postgresql.psycopg.PGDialect_psycopg object at 0x000002269264DA90>
+context = <sqlalchemy.dialects.postgresql.psycopg.PGExecutionContext_psycopg object at 0x0000022692589790>
+statement = <sqlalchemy.dialects.postgresql.psycopg.PGCompiler_psycopg object at 0x000002269258AE10>
+parameters = [{'name': 'Fictional Member Company', 'org_id': UUID('799626e8-29ba-4b51-8847-8f7778102bbb')}]
+
+    def _exec_single_context(
+        self,
+        dialect: Dialect,
+        context: ExecutionContext,
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+    ) -> CursorResult[Any]:
+        """continue the _execute_context() method for a single DBAPI
+        cursor.execute() or cursor.executemany() call.
+    
+        """
+        if dialect.bind_typing is BindTyping.SETINPUTSIZES:
+            generic_setinputsizes = context._prepare_set_input_sizes()
+    
+            if generic_setinputsizes:
+                try:
+                    dialect.do_set_input_sizes(
+                        context.cursor, generic_setinputsizes, context
+                    )
+                except BaseException as e:
+                    self._handle_dbapi_exception(
+                        e, str(statement), parameters, None, context
+                    )
+    
+        cursor, str_statement, parameters = (
+            context.cursor,
+            context.statement,
+            context.parameters,
+        )
+    
+        effective_parameters: Optional[_AnyExecuteParams]
+    
+        if not context.executemany:
+            effective_parameters = parameters[0]
+        else:
+            effective_parameters = parameters
+    
+        if self._has_events or self.engine._has_events:
+            for fn in self.dispatch.before_cursor_execute:
+                str_statement, effective_parameters = fn(
+                    self,
+                    cursor,
+                    str_statement,
+                    effective_parameters,
+                    context,
+                    context.executemany,
+                )
+    
+        if self._echo:
+            self._log_info(str_statement)
+    
+            stats = context._get_cache_stats()
+    
+            if not self.engine.hide_parameters:
+                self._log_info(
+                    "[%s] %r",
+                    stats,
+                    sql_util._repr_params(
+                        effective_parameters,
+                        batches=10,
+                        ismulti=context.executemany,
+                    ),
+                )
+            else:
+                self._log_info(
+                    "[%s] [SQL parameters hidden due to hide_parameters=True]",
+                    stats,
+                )
+    
+        evt_handled: bool = False
+        try:
+            if context.execute_style is ExecuteStyle.EXECUTEMANY:
+                effective_parameters = cast(
+                    "_CoreMultiExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_executemany:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_executemany(
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                    )
+            elif not effective_parameters and context.no_parameters:
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute_no_params:
+                        if fn(cursor, str_statement, context):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_execute_no_params(
+                        cursor, str_statement, context
+                    )
+            else:
+                effective_parameters = cast(
+                    "_CoreSingleExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+>                   self.dialect.do_execute(
+                        cursor, str_statement, effective_parameters, context
+                    )
+
+<path> 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x2269291a560>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('799626e8-29ba-4b51-8847-8f7778102bbb')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.UndefinedTable: relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+
+<path> UndefinedTable
+
+The above exception was the direct cause of the following exception:
+
+migrated = <tests.conftest.MigrationHarness object at 0x000002269264D650>
+
+    def test_negative_seats_and_area_are_rejected(migrated) -> None:
+        """The other non-negative dimensions are guarded too."""
+        engine = migrated.engine
+        with pytest.raises(IntegrityError) as seats:
+>           insert_opportunity(engine, seats_needed=-3)
+
+tests\test_ac3_amount_bigint.py:56: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\support.py:59: in insert_opportunity
+    org_id, company_id = seed_company(engine)
+tests\support.py:44: in seed_company
+    company_id = conn.execute(
+<path> in execute
+    return meth(
+<path> in _execute_on_connection
+    return connection._execute_clauseelement(
+<path> in _execute_clauseelement
+    ret = self._execute_context(
+<path> in _execute_context
+    return self._exec_single_context(
+<path> in _exec_single_context
+    self._handle_dbapi_exception(
+<path> in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+<path> in _exec_single_context
+    self.dialect.do_execute(
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x2269291a560>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('799626e8-29ba-4b51-8847-8f7778102bbb')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedTable) relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+E           [SQL: 
+E                           INSERT INTO crm_company (org_id, name)
+E                           VALUES (%(org_id)s, %(name)s)
+E                           RETURNING id
+E                           ]
+E           [parameters: {'org_id': UUID('799626e8-29ba-4b51-8847-8f7778102bbb'), 'name': 'Fictional Member Company'}]
+E           (Background on this error at: https://sqlalche.me/e/20/f405)
+
+<path> ProgrammingError
+---------------------------- Captured stderr setup ----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+________________________ test_amount_column_is_bigint _________________________
+
+migrated = <tests.conftest.MigrationHarness object at 0x0000022692BF25D0>
+
+    def test_amount_column_is_bigint(migrated) -> None:
+        """information_schema reports bigint, and pg_catalog agrees."""
+>       assert migrated.columns("crm_opportunity")["expected_first_year_amount_fen"]["data_type"] == "bigint"
+E       KeyError: 'expected_first_year_amount_fen'
+
+tests\test_ac3_amount_bigint.py:15: KeyError
+---------------------------- Captured stderr setup ----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+_____________________ test_amount_above_int32_is_accepted _____________________
+
+self = <sqlalchemy.engine.base.Connection object at 0x0000022692BF3E10>
+dialect = <sqlalchemy.dialects.postgresql.psycopg.PGDialect_psycopg object at 0x0000022692888E50>
+context = <sqlalchemy.dialects.postgresql.psycopg.PGExecutionContext_psycopg object at 0x00000226928531D0>
+statement = <sqlalchemy.dialects.postgresql.psycopg.PGCompiler_psycopg object at 0x0000022692853190>
+parameters = [{'name': 'Fictional Member Company', 'org_id': UUID('99f342aa-7480-438c-b9fc-b2451bacd247')}]
+
+    def _exec_single_context(
+        self,
+        dialect: Dialect,
+        context: ExecutionContext,
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+    ) -> CursorResult[Any]:
+        """continue the _execute_context() method for a single DBAPI
+        cursor.execute() or cursor.executemany() call.
+    
+        """
+        if dialect.bind_typing is BindTyping.SETINPUTSIZES:
+            generic_setinputsizes = context._prepare_set_input_sizes()
+    
+            if generic_setinputsizes:
+                try:
+                    dialect.do_set_input_sizes(
+                        context.cursor, generic_setinputsizes, context
+                    )
+                except BaseException as e:
+                    self._handle_dbapi_exception(
+                        e, str(statement), parameters, None, context
+                    )
+    
+        cursor, str_statement, parameters = (
+            context.cursor,
+            context.statement,
+            context.parameters,
+        )
+    
+        effective_parameters: Optional[_AnyExecuteParams]
+    
+        if not context.executemany:
+            effective_parameters = parameters[0]
+        else:
+            effective_parameters = parameters
+    
+        if self._has_events or self.engine._has_events:
+            for fn in self.dispatch.before_cursor_execute:
+                str_statement, effective_parameters = fn(
+                    self,
+                    cursor,
+                    str_statement,
+                    effective_parameters,
+                    context,
+                    context.executemany,
+                )
+    
+        if self._echo:
+            self._log_info(str_statement)
+    
+            stats = context._get_cache_stats()
+    
+            if not self.engine.hide_parameters:
+                self._log_info(
+                    "[%s] %r",
+                    stats,
+                    sql_util._repr_params(
+                        effective_parameters,
+                        batches=10,
+                        ismulti=context.executemany,
+                    ),
+                )
+            else:
+                self._log_info(
+                    "[%s] [SQL parameters hidden due to hide_parameters=True]",
+                    stats,
+                )
+    
+        evt_handled: bool = False
+        try:
+            if context.execute_style is ExecuteStyle.EXECUTEMANY:
+                effective_parameters = cast(
+                    "_CoreMultiExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_executemany:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_executemany(
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                    )
+            elif not effective_parameters and context.no_parameters:
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute_no_params:
+                        if fn(cursor, str_statement, context):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_execute_no_params(
+                        cursor, str_statement, context
+                    )
+            else:
+                effective_parameters = cast(
+                    "_CoreSingleExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+>                   self.dialect.do_execute(
+                        cursor, str_statement, effective_parameters, context
+                    )
+
+<path> 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x2269291b1c0>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('99f342aa-7480-438c-b9fc-b2451bacd247')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.UndefinedTable: relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+
+<path> UndefinedTable
+
+The above exception was the direct cause of the following exception:
+
+migrated = <tests.conftest.MigrationHarness object at 0x0000022692889010>
+
+    def test_amount_above_int32_is_accepted(migrated) -> None:
+        """2^31 fen exceeds a 32-bit integer, so bigint is genuinely needed."""
+        big_amount = 2_147_483_648
+>       assert insert_opportunity(migrated.engine, amount=big_amount) is not None
+
+tests\test_ac3_amount_bigint.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\support.py:59: in insert_opportunity
+    org_id, company_id = seed_company(engine)
+tests\support.py:44: in seed_company
+    company_id = conn.execute(
+<path> in execute
+    return meth(
+<path> in _execute_on_connection
+    return connection._execute_clauseelement(
+<path> in _execute_clauseelement
+    ret = self._execute_context(
+<path> in _execute_context
+    return self._exec_single_context(
+<path> in _exec_single_context
+    self._handle_dbapi_exception(
+<path> in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+<path> in _exec_single_context
+    self.dialect.do_execute(
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x2269291b1c0>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('99f342aa-7480-438c-b9fc-b2451bacd247')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedTable) relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+E           [SQL: 
+E                           INSERT INTO crm_company (org_id, name)
+E                           VALUES (%(org_id)s, %(name)s)
+E                           RETURNING id
+E                           ]
+E           [parameters: {'org_id': UUID('99f342aa-7480-438c-b9fc-b2451bacd247'), 'name': 'Fictional Member Company'}]
+E           (Background on this error at: https://sqlalche.me/e/20/f405)
+
+<path> ProgrammingError
+---------------------------- Captured stderr setup ----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+______________________ test_negative_amount_is_rejected _______________________
+
+self = <sqlalchemy.engine.base.Connection object at 0x000002269250F390>
+dialect = <sqlalchemy.dialects.postgresql.psycopg.PGDialect_psycopg object at 0x0000022692655910>
+context = <sqlalchemy.dialects.postgresql.psycopg.PGExecutionContext_psycopg object at 0x00000226925EBE10>
+statement = <sqlalchemy.dialects.postgresql.psycopg.PGCompiler_psycopg object at 0x00000226925EBB50>
+parameters = [{'name': 'Fictional Member Company', 'org_id': UUID('9640920d-6173-47f3-87d8-6238fdd7d5e6')}]
+
+    def _exec_single_context(
+        self,
+        dialect: Dialect,
+        context: ExecutionContext,
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+    ) -> CursorResult[Any]:
+        """continue the _execute_context() method for a single DBAPI
+        cursor.execute() or cursor.executemany() call.
+    
+        """
+        if dialect.bind_typing is BindTyping.SETINPUTSIZES:
+            generic_setinputsizes = context._prepare_set_input_sizes()
+    
+            if generic_setinputsizes:
+                try:
+                    dialect.do_set_input_sizes(
+                        context.cursor, generic_setinputsizes, context
+                    )
+                except BaseException as e:
+                    self._handle_dbapi_exception(
+                        e, str(statement), parameters, None, context
+                    )
+    
+        cursor, str_statement, parameters = (
+            context.cursor,
+            context.statement,
+            context.parameters,
+        )
+    
+        effective_parameters: Optional[_AnyExecuteParams]
+    
+        if not context.executemany:
+            effective_parameters = parameters[0]
+        else:
+            effective_parameters = parameters
+    
+        if self._has_events or self.engine._has_events:
+            for fn in self.dispatch.before_cursor_execute:
+                str_statement, effective_parameters = fn(
+                    self,
+                    cursor,
+                    str_statement,
+                    effective_parameters,
+                    context,
+                    context.executemany,
+                )
+    
+        if self._echo:
+            self._log_info(str_statement)
+    
+            stats = context._get_cache_stats()
+    
+            if not self.engine.hide_parameters:
+                self._log_info(
+                    "[%s] %r",
+                    stats,
+                    sql_util._repr_params(
+                        effective_parameters,
+                        batches=10,
+                        ismulti=context.executemany,
+                    ),
+                )
+            else:
+                self._log_info(
+                    "[%s] [SQL parameters hidden due to hide_parameters=True]",
+                    stats,
+                )
+    
+        evt_handled: bool = False
+        try:
+            if context.execute_style is ExecuteStyle.EXECUTEMANY:
+                effective_parameters = cast(
+                    "_CoreMultiExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_executemany:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_executemany(
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                    )
+            elif not effective_parameters and context.no_parameters:
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute_no_params:
+                        if fn(cursor, str_statement, context):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_execute_no_params(
+                        cursor, str_statement, context
+                    )
+            else:
+                effective_parameters = cast(
+                    "_CoreSingleExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+>                   self.dialect.do_execute(
+                        cursor, str_statement, effective_parameters, context
+                    )
+
+<path> 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x22692919590>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('9640920d-6173-47f3-87d8-6238fdd7d5e6')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.UndefinedTable: relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+
+<path> UndefinedTable
+
+The above exception was the direct cause of the following exception:
+
+migrated = <tests.conftest.MigrationHarness object at 0x0000022692309790>
+
+    def test_negative_amount_is_rejected(migrated) -> None:
+        """A negative fen amount violates the CHECK constraint."""
+        with pytest.raises(IntegrityError) as caught:
+>           insert_opportunity(migrated.engine, amount=-1)
+
+tests\test_ac3_amount_bigint.py:36: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\support.py:59: in insert_opportunity
+    org_id, company_id = seed_company(engine)
+tests\support.py:44: in seed_company
+    company_id = conn.execute(
+<path> in execute
+    return meth(
+<path> in _execute_on_connection
+    return connection._execute_clauseelement(
+<path> in _execute_clauseelement
+    ret = self._execute_context(
+<path> in _execute_context
+    return self._exec_single_context(
+<path> in _exec_single_context
+    self._handle_dbapi_exception(
+<path> in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+<path> in _exec_single_context
+    self.dialect.do_execute(
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x22692919590>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('9640920d-6173-47f3-87d8-6238fdd7d5e6')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedTable) relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+E           [SQL: 
+E                           INSERT INTO crm_company (org_id, name)
+E                           VALUES (%(org_id)s, %(name)s)
+E                           RETURNING id
+E                           ]
+E           [parameters: {'org_id': UUID('9640920d-6173-47f3-87d8-6238fdd7d5e6'), 'name': 'Fictional Member Company'}]
+E           (Background on this error at: https://sqlalche.me/e/20/f405)
+
+<path> ProgrammingError
+---------------------------- Captured stderr setup ----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+________________________ test_zero_amount_is_accepted _________________________
+
+self = <sqlalchemy.engine.base.Connection object at 0x00000226929ECC10>
+dialect = <sqlalchemy.dialects.postgresql.psycopg.PGDialect_psycopg object at 0x00000226929EE050>
+context = <sqlalchemy.dialects.postgresql.psycopg.PGExecutionContext_psycopg object at 0x000002269265CA90>
+statement = <sqlalchemy.dialects.postgresql.psycopg.PGCompiler_psycopg object at 0x000002269265CAD0>
+parameters = [{'name': 'Fictional Member Company', 'org_id': UUID('d2b2c53c-34d7-4c56-a83a-a29bdea91a83')}]
+
+    def _exec_single_context(
+        self,
+        dialect: Dialect,
+        context: ExecutionContext,
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+    ) -> CursorResult[Any]:
+        """continue the _execute_context() method for a single DBAPI
+        cursor.execute() or cursor.executemany() call.
+    
+        """
+        if dialect.bind_typing is BindTyping.SETINPUTSIZES:
+            generic_setinputsizes = context._prepare_set_input_sizes()
+    
+            if generic_setinputsizes:
+                try:
+                    dialect.do_set_input_sizes(
+                        context.cursor, generic_setinputsizes, context
+                    )
+                except BaseException as e:
+                    self._handle_dbapi_exception(
+                        e, str(statement), parameters, None, context
+                    )
+    
+        cursor, str_statement, parameters = (
+            context.cursor,
+            context.statement,
+            context.parameters,
+        )
+    
+        effective_parameters: Optional[_AnyExecuteParams]
+    
+        if not context.executemany:
+            effective_parameters = parameters[0]
+        else:
+            effective_parameters = parameters
+    
+        if self._has_events or self.engine._has_events:
+            for fn in self.dispatch.before_cursor_execute:
+                str_statement, effective_parameters = fn(
+                    self,
+                    cursor,
+                    str_statement,
+                    effective_parameters,
+                    context,
+                    context.executemany,
+                )
+    
+        if self._echo:
+            self._log_info(str_statement)
+    
+            stats = context._get_cache_stats()
+    
+            if not self.engine.hide_parameters:
+                self._log_info(
+                    "[%s] %r",
+                    stats,
+                    sql_util._repr_params(
+                        effective_parameters,
+                        batches=10,
+                        ismulti=context.executemany,
+                    ),
+                )
+            else:
+                self._log_info(
+                    "[%s] [SQL parameters hidden due to hide_parameters=True]",
+                    stats,
+                )
+    
+        evt_handled: bool = False
+        try:
+            if context.execute_style is ExecuteStyle.EXECUTEMANY:
+                effective_parameters = cast(
+                    "_CoreMultiExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_executemany:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_executemany(
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                    )
+            elif not effective_parameters and context.no_parameters:
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute_no_params:
+                        if fn(cursor, str_statement, context):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_execute_no_params(
+                        cursor, str_statement, context
+                    )
+            else:
+                effective_parameters = cast(
+                    "_CoreSingleExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+>                   self.dialect.do_execute(
+                        cursor, str_statement, effective_parameters, context
+                    )
+
+<path> 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x22692ef9380>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('d2b2c53c-34d7-4c56-a83a-a29bdea91a83')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.UndefinedTable: relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+
+<path> UndefinedTable
+
+The above exception was the direct cause of the following exception:
+
+migrated = <tests.conftest.MigrationHarness object at 0x00000226929ED4D0>
+
+    def test_zero_amount_is_accepted(migrated) -> None:
+        """Zero is the lower bound and is allowed."""
+>       assert insert_opportunity(migrated.engine, amount=0) is not None
+
+tests\test_ac3_amount_bigint.py:43: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\support.py:59: in insert_opportunity
+    org_id, company_id = seed_company(engine)
+tests\support.py:44: in seed_company
+    company_id = conn.execute(
+<path> in execute
+    return meth(
+<path> in _execute_on_connection
+    return connection._execute_clauseelement(
+<path> in _execute_clauseelement
+    ret = self._execute_context(
+<path> in _execute_context
+    return self._exec_single_context(
+<path> in _exec_single_context
+    self._handle_dbapi_exception(
+<path> in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+<path> in _exec_single_context
+    self.dialect.do_execute(
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x22692ef9380>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('d2b2c53c-34d7-4c56-a83a-a29bdea91a83')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedTable) relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+E           [SQL: 
+E                           INSERT INTO crm_company (org_id, name)
+E                           VALUES (%(org_id)s, %(name)s)
+E                           RETURNING id
+E                           ]
+E           [parameters: {'org_id': UUID('d2b2c53c-34d7-4c56-a83a-a29bdea91a83'), 'name': 'Fictional Member Company'}]
+E           (Background on this error at: https://sqlalche.me/e/20/f405)
+
+<path> ProgrammingError
+---------------------------- Captured stderr setup ----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+_____________ test_unindexed_column_does_not_use_a_pipeline_index _____________
+
+self = <sqlalchemy.engine.base.Connection object at 0x0000022692CD34D0>
+dialect = <sqlalchemy.dialects.postgresql.psycopg.PGDialect_psycopg object at 0x000002269288BC50>
+context = <sqlalchemy.dialects.postgresql.psycopg.PGExecutionContext_psycopg object at 0x00000226928A8490>
+statement = <sqlalchemy.dialects.postgresql.psycopg.PGCompiler_psycopg object at 0x00000226928A8750>
+parameters = [{'name': 'Fictional Member Company', 'org_id': UUID('f29abf17-c822-46df-8dba-086276ce690f')}]
+
+    def _exec_single_context(
+        self,
+        dialect: Dialect,
+        context: ExecutionContext,
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+    ) -> CursorResult[Any]:
+        """continue the _execute_context() method for a single DBAPI
+        cursor.execute() or cursor.executemany() call.
+    
+        """
+        if dialect.bind_typing is BindTyping.SETINPUTSIZES:
+            generic_setinputsizes = context._prepare_set_input_sizes()
+    
+            if generic_setinputsizes:
+                try:
+                    dialect.do_set_input_sizes(
+                        context.cursor, generic_setinputsizes, context
+                    )
+                except BaseException as e:
+                    self._handle_dbapi_exception(
+                        e, str(statement), parameters, None, context
+                    )
+    
+        cursor, str_statement, parameters = (
+            context.cursor,
+            context.statement,
+            context.parameters,
+        )
+    
+        effective_parameters: Optional[_AnyExecuteParams]
+    
+        if not context.executemany:
+            effective_parameters = parameters[0]
+        else:
+            effective_parameters = parameters
+    
+        if self._has_events or self.engine._has_events:
+            for fn in self.dispatch.before_cursor_execute:
+                str_statement, effective_parameters = fn(
+                    self,
+                    cursor,
+                    str_statement,
+                    effective_parameters,
+                    context,
+                    context.executemany,
+                )
+    
+        if self._echo:
+            self._log_info(str_statement)
+    
+            stats = context._get_cache_stats()
+    
+            if not self.engine.hide_parameters:
+                self._log_info(
+                    "[%s] %r",
+                    stats,
+                    sql_util._repr_params(
+                        effective_parameters,
+                        batches=10,
+                        ismulti=context.executemany,
+                    ),
+                )
+            else:
+                self._log_info(
+                    "[%s] [SQL parameters hidden due to hide_parameters=True]",
+                    stats,
+                )
+    
+        evt_handled: bool = False
+        try:
+            if context.execute_style is ExecuteStyle.EXECUTEMANY:
+                effective_parameters = cast(
+                    "_CoreMultiExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_executemany:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_executemany(
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                    )
+            elif not effective_parameters and context.no_parameters:
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute_no_params:
+                        if fn(cursor, str_statement, context):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_execute_no_params(
+                        cursor, str_statement, context
+                    )
+            else:
+                effective_parameters = cast(
+                    "_CoreSingleExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+>                   self.dialect.do_execute(
+                        cursor, str_statement, effective_parameters, context
+                    )
+
+<path> 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x22692919430>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('f29abf17-c822-46df-8dba-086276ce690f')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.UndefinedTable: relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+
+<path> UndefinedTable
+
+The above exception was the direct cause of the following exception:
+
+migrated = <tests.conftest.MigrationHarness object at 0x000002269264EF10>
+
+    def test_unindexed_column_does_not_use_a_pipeline_index(migrated) -> None:
+        """Reverse control: a filter with no matching index falls back to a scan."""
+>       seed_pipeline(migrated.engine)
+
+tests\test_indexes.py:63: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\support.py:146: in seed_pipeline
+    org_id, company_id = seed_company(engine)
+tests\support.py:44: in seed_company
+    company_id = conn.execute(
+<path> in execute
+    return meth(
+<path> in _execute_on_connection
+    return connection._execute_clauseelement(
+<path> in _execute_clauseelement
+    ret = self._execute_context(
+<path> in _execute_context
+    return self._exec_single_context(
+<path> in _exec_single_context
+    self._handle_dbapi_exception(
+<path> in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+<path> in _exec_single_context
+    self.dialect.do_execute(
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x22692919430>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('f29abf17-c822-46df-8dba-086276ce690f')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedTable) relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+E           [SQL: 
+E                           INSERT INTO crm_company (org_id, name)
+E                           VALUES (%(org_id)s, %(name)s)
+E                           RETURNING id
+E                           ]
+E           [parameters: {'org_id': UUID('f29abf17-c822-46df-8dba-086276ce690f'), 'name': 'Fictional Member Company'}]
+E           (Background on this error at: https://sqlalche.me/e/20/f405)
+
+<path> ProgrammingError
+---------------------------- Captured stderr setup ----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+___________ test_three_pipeline_indexes_exist_with_declared_columns ___________
+
+migrated = <tests.conftest.MigrationHarness object at 0x0000022692F62310>
+
+    def test_three_pipeline_indexes_exist_with_declared_columns(migrated) -> None:
+        """Index names and column order match the specification."""
+        indexes = index_columns(migrated.engine, "crm_opportunity")
+>       assert indexes[INDEX_ORG_STAGE_CLOSE] == "org_id,stage,expected_close_date"
+E       KeyError: 'ix_crm_opportunity_org_stage_close'
+
+tests\test_indexes.py:18: KeyError
+---------------------------- Captured stderr setup ----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+__________________ test_company_query_uses_the_company_index __________________
+
+self = <sqlalchemy.engine.base.Connection object at 0x000002269299C290>
+dialect = <sqlalchemy.dialects.postgresql.psycopg.PGDialect_psycopg object at 0x00000226929EF410>
+context = <sqlalchemy.dialects.postgresql.psycopg.PGExecutionContext_psycopg object at 0x000002269250CF50>
+statement = <sqlalchemy.dialects.postgresql.psycopg.PGCompiler_psycopg object at 0x000002269250C050>
+parameters = [{'name': 'Fictional Member Company', 'org_id': UUID('81baf8ae-ce27-447a-a1d4-f5b811d2b258')}]
+
+    def _exec_single_context(
+        self,
+        dialect: Dialect,
+        context: ExecutionContext,
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+    ) -> CursorResult[Any]:
+        """continue the _execute_context() method for a single DBAPI
+        cursor.execute() or cursor.executemany() call.
+    
+        """
+        if dialect.bind_typing is BindTyping.SETINPUTSIZES:
+            generic_setinputsizes = context._prepare_set_input_sizes()
+    
+            if generic_setinputsizes:
+                try:
+                    dialect.do_set_input_sizes(
+                        context.cursor, generic_setinputsizes, context
+                    )
+                except BaseException as e:
+                    self._handle_dbapi_exception(
+                        e, str(statement), parameters, None, context
+                    )
+    
+        cursor, str_statement, parameters = (
+            context.cursor,
+            context.statement,
+            context.parameters,
+        )
+    
+        effective_parameters: Optional[_AnyExecuteParams]
+    
+        if not context.executemany:
+            effective_parameters = parameters[0]
+        else:
+            effective_parameters = parameters
+    
+        if self._has_events or self.engine._has_events:
+            for fn in self.dispatch.before_cursor_execute:
+                str_statement, effective_parameters = fn(
+                    self,
+                    cursor,
+                    str_statement,
+                    effective_parameters,
+                    context,
+                    context.executemany,
+                )
+    
+        if self._echo:
+            self._log_info(str_statement)
+    
+            stats = context._get_cache_stats()
+    
+            if not self.engine.hide_parameters:
+                self._log_info(
+                    "[%s] %r",
+                    stats,
+                    sql_util._repr_params(
+                        effective_parameters,
+                        batches=10,
+                        ismulti=context.executemany,
+                    ),
+                )
+            else:
+                self._log_info(
+                    "[%s] [SQL parameters hidden due to hide_parameters=True]",
+                    stats,
+                )
+    
+        evt_handled: bool = False
+        try:
+            if context.execute_style is ExecuteStyle.EXECUTEMANY:
+                effective_parameters = cast(
+                    "_CoreMultiExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_executemany:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_executemany(
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                    )
+            elif not effective_parameters and context.no_parameters:
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute_no_params:
+                        if fn(cursor, str_statement, context):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_execute_no_params(
+                        cursor, str_statement, context
+                    )
+            else:
+                effective_parameters = cast(
+                    "_CoreSingleExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+>                   self.dialect.do_execute(
+                        cursor, str_statement, effective_parameters, context
+                    )
+
+<path> 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x22692efb5e0>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('81baf8ae-ce27-447a-a1d4-f5b811d2b258')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.UndefinedTable: relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+
+<path> UndefinedTable
+
+The above exception was the direct cause of the following exception:
+
+migrated = <tests.conftest.MigrationHarness object at 0x000002269299EF50>
+
+    def test_company_query_uses_the_company_index(migrated) -> None:
+        """A company lookup is served by ix_crm_opportunity_org_company."""
+>       org_id = seed_pipeline(migrated.engine)
+
+tests\test_indexes.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\support.py:146: in seed_pipeline
+    org_id, company_id = seed_company(engine)
+tests\support.py:44: in seed_company
+    company_id = conn.execute(
+<path> in execute
+    return meth(
+<path> in _execute_on_connection
+    return connection._execute_clauseelement(
+<path> in _execute_clauseelement
+    ret = self._execute_context(
+<path> in _execute_context
+    return self._exec_single_context(
+<path> in _exec_single_context
+    self._handle_dbapi_exception(
+<path> in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+<path> in _exec_single_context
+    self.dialect.do_execute(
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x22692efb5e0>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('81baf8ae-ce27-447a-a1d4-f5b811d2b258')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedTable) relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+E           [SQL: 
+E                           INSERT INTO crm_company (org_id, name)
+E                           VALUES (%(org_id)s, %(name)s)
+E                           RETURNING id
+E                           ]
+E           [parameters: {'org_id': UUID('81baf8ae-ce27-447a-a1d4-f5b811d2b258'), 'name': 'Fictional Member Company'}]
+E           (Background on this error at: https://sqlalche.me/e/20/f405)
+
+<path> ProgrammingError
+---------------------------- Captured stderr setup ----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+______________ test_stage_close_query_uses_the_stage_close_index ______________
+
+self = <sqlalchemy.engine.base.Connection object at 0x00000226928AAF10>
+dialect = <sqlalchemy.dialects.postgresql.psycopg.PGDialect_psycopg object at 0x00000226928A9410>
+context = <sqlalchemy.dialects.postgresql.psycopg.PGExecutionContext_psycopg object at 0x000002269299FD90>
+statement = <sqlalchemy.dialects.postgresql.psycopg.PGCompiler_psycopg object at 0x0000022692BF2050>
+parameters = [{'name': 'Fictional Member Company', 'org_id': UUID('76b7e36e-5fe3-4055-84e9-0ededddd35fd')}]
+
+    def _exec_single_context(
+        self,
+        dialect: Dialect,
+        context: ExecutionContext,
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+    ) -> CursorResult[Any]:
+        """continue the _execute_context() method for a single DBAPI
+        cursor.execute() or cursor.executemany() call.
+    
+        """
+        if dialect.bind_typing is BindTyping.SETINPUTSIZES:
+            generic_setinputsizes = context._prepare_set_input_sizes()
+    
+            if generic_setinputsizes:
+                try:
+                    dialect.do_set_input_sizes(
+                        context.cursor, generic_setinputsizes, context
+                    )
+                except BaseException as e:
+                    self._handle_dbapi_exception(
+                        e, str(statement), parameters, None, context
+                    )
+    
+        cursor, str_statement, parameters = (
+            context.cursor,
+            context.statement,
+            context.parameters,
+        )
+    
+        effective_parameters: Optional[_AnyExecuteParams]
+    
+        if not context.executemany:
+            effective_parameters = parameters[0]
+        else:
+            effective_parameters = parameters
+    
+        if self._has_events or self.engine._has_events:
+            for fn in self.dispatch.before_cursor_execute:
+                str_statement, effective_parameters = fn(
+                    self,
+                    cursor,
+                    str_statement,
+                    effective_parameters,
+                    context,
+                    context.executemany,
+                )
+    
+        if self._echo:
+            self._log_info(str_statement)
+    
+            stats = context._get_cache_stats()
+    
+            if not self.engine.hide_parameters:
+                self._log_info(
+                    "[%s] %r",
+                    stats,
+                    sql_util._repr_params(
+                        effective_parameters,
+                        batches=10,
+                        ismulti=context.executemany,
+                    ),
+                )
+            else:
+                self._log_info(
+                    "[%s] [SQL parameters hidden due to hide_parameters=True]",
+                    stats,
+                )
+    
+        evt_handled: bool = False
+        try:
+            if context.execute_style is ExecuteStyle.EXECUTEMANY:
+                effective_parameters = cast(
+                    "_CoreMultiExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_executemany:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_executemany(
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                    )
+            elif not effective_parameters and context.no_parameters:
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute_no_params:
+                        if fn(cursor, str_statement, context):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_execute_no_params(
+                        cursor, str_statement, context
+                    )
+            else:
+                effective_parameters = cast(
+                    "_CoreSingleExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+>                   self.dialect.do_execute(
+                        cursor, str_statement, effective_parameters, context
+                    )
+
+<path> 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x22692ef9640>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('76b7e36e-5fe3-4055-84e9-0ededddd35fd')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.UndefinedTable: relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+
+<path> UndefinedTable
+
+The above exception was the direct cause of the following exception:
+
+migrated = <tests.conftest.MigrationHarness object at 0x00000226926EE990>
+
+    def test_stage_close_query_uses_the_stage_close_index(migrated) -> None:
+        """A stage + close-date filter is served by ix_crm_opportunity_org_stage_close."""
+>       org_id = seed_pipeline(migrated.engine)
+
+tests\test_indexes.py:25: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\support.py:146: in seed_pipeline
+    org_id, company_id = seed_company(engine)
+tests\support.py:44: in seed_company
+    company_id = conn.execute(
+<path> in execute
+    return meth(
+<path> in _execute_on_connection
+    return connection._execute_clauseelement(
+<path> in _execute_clauseelement
+    ret = self._execute_context(
+<path> in _execute_context
+    return self._exec_single_context(
+<path> in _exec_single_context
+    self._handle_dbapi_exception(
+<path> in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+<path> in _exec_single_context
+    self.dialect.do_execute(
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x22692ef9640>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('76b7e36e-5fe3-4055-84e9-0ededddd35fd')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedTable) relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+E           [SQL: 
+E                           INSERT INTO crm_company (org_id, name)
+E                           VALUES (%(org_id)s, %(name)s)
+E                           RETURNING id
+E                           ]
+E           [parameters: {'org_id': UUID('76b7e36e-5fe3-4055-84e9-0ededddd35fd'), 'name': 'Fictional Member Company'}]
+E           (Background on this error at: https://sqlalche.me/e/20/f405)
+
+<path> ProgrammingError
+---------------------------- Captured stderr setup ----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+______________ test_owner_stage_query_uses_the_owner_stage_index ______________
+
+self = <sqlalchemy.engine.base.Connection object at 0x000002269299E4D0>
+dialect = <sqlalchemy.dialects.postgresql.psycopg.PGDialect_psycopg object at 0x00000226926DAF50>
+context = <sqlalchemy.dialects.postgresql.psycopg.PGExecutionContext_psycopg object at 0x0000022692863990>
+statement = <sqlalchemy.dialects.postgresql.psycopg.PGCompiler_psycopg object at 0x0000022692863A10>
+parameters = [{'name': 'Fictional Member Company', 'org_id': UUID('30b4cf3c-e22c-4341-adbd-c1436f9fb69f')}]
+
+    def _exec_single_context(
+        self,
+        dialect: Dialect,
+        context: ExecutionContext,
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+    ) -> CursorResult[Any]:
+        """continue the _execute_context() method for a single DBAPI
+        cursor.execute() or cursor.executemany() call.
+    
+        """
+        if dialect.bind_typing is BindTyping.SETINPUTSIZES:
+            generic_setinputsizes = context._prepare_set_input_sizes()
+    
+            if generic_setinputsizes:
+                try:
+                    dialect.do_set_input_sizes(
+                        context.cursor, generic_setinputsizes, context
+                    )
+                except BaseException as e:
+                    self._handle_dbapi_exception(
+                        e, str(statement), parameters, None, context
+                    )
+    
+        cursor, str_statement, parameters = (
+            context.cursor,
+            context.statement,
+            context.parameters,
+        )
+    
+        effective_parameters: Optional[_AnyExecuteParams]
+    
+        if not context.executemany:
+            effective_parameters = parameters[0]
+        else:
+            effective_parameters = parameters
+    
+        if self._has_events or self.engine._has_events:
+            for fn in self.dispatch.before_cursor_execute:
+                str_statement, effective_parameters = fn(
+                    self,
+                    cursor,
+                    str_statement,
+                    effective_parameters,
+                    context,
+                    context.executemany,
+                )
+    
+        if self._echo:
+            self._log_info(str_statement)
+    
+            stats = context._get_cache_stats()
+    
+            if not self.engine.hide_parameters:
+                self._log_info(
+                    "[%s] %r",
+                    stats,
+                    sql_util._repr_params(
+                        effective_parameters,
+                        batches=10,
+                        ismulti=context.executemany,
+                    ),
+                )
+            else:
+                self._log_info(
+                    "[%s] [SQL parameters hidden due to hide_parameters=True]",
+                    stats,
+                )
+    
+        evt_handled: bool = False
+        try:
+            if context.execute_style is ExecuteStyle.EXECUTEMANY:
+                effective_parameters = cast(
+                    "_CoreMultiExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_executemany:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_executemany(
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                    )
+            elif not effective_parameters and context.no_parameters:
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute_no_params:
+                        if fn(cursor, str_statement, context):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_execute_no_params(
+                        cursor, str_statement, context
+                    )
+            else:
+                effective_parameters = cast(
+                    "_CoreSingleExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+>                   self.dialect.do_execute(
+                        cursor, str_statement, effective_parameters, context
+                    )
+
+<path> 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x22692efb690>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('30b4cf3c-e22c-4341-adbd-c1436f9fb69f')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.UndefinedTable: relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+
+<path> UndefinedTable
+
+The above exception was the direct cause of the following exception:
+
+migrated = <tests.conftest.MigrationHarness object at 0x0000022692F1B910>
+
+    def test_owner_stage_query_uses_the_owner_stage_index(migrated) -> None:
+        """A per-owner stage lookup is served by ix_crm_opportunity_org_owner_stage."""
+>       org_id = seed_pipeline(migrated.engine)
+
+tests\test_indexes.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\support.py:146: in seed_pipeline
+    org_id, company_id = seed_company(engine)
+tests\support.py:44: in seed_company
+    company_id = conn.execute(
+<path> in execute
+    return meth(
+<path> in _execute_on_connection
+    return connection._execute_clauseelement(
+<path> in _execute_clauseelement
+    ret = self._execute_context(
+<path> in _execute_context
+    return self._exec_single_context(
+<path> in _exec_single_context
+    self._handle_dbapi_exception(
+<path> in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+<path> in _exec_single_context
+    self.dialect.do_execute(
+<path> in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <psycopg.Cursor [closed] [IDLE] (host=*** port=*** user=postgres database=***) at 0x22692efb690>
+query = '\n                INSERT INTO crm_company (org_id, name)\n                VALUES (%(org_id)s, %(name)s)\n                RETURNING id\n                '
+params = {'name': 'Fictional Member Company', 'org_id': UUID('30b4cf3c-e22c-4341-adbd-c1436f9fb69f')}
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -> Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           sqlalchemy.exc.ProgrammingError: (psycopg.errors.UndefinedTable) relation "crm_company" does not exist
+E           LINE 2:                 INSERT INTO crm_company (org_id, name)
+E                                               ^
+E           [SQL: 
+E                           INSERT INTO crm_company (org_id, name)
+E                           VALUES (%(org_id)s, %(name)s)
+E                           RETURNING id
+E                           ]
+E           [parameters: {'org_id': UUID('30b4cf3c-e22c-4341-adbd-c1436f9fb69f'), 'name': 'Fictional Member Company'}]
+E           (Background on this error at: https://sqlalche.me/e/20/f405)
+
+<path> ProgrammingError
+---------------------------- Captured stderr setup ----------------------------
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+=========================== short test summary info ===========================
+FAILED tests/test_ac1_migration_roundtrip.py::test_alembic_check_reports_no_drift
+FAILED tests/test_ac1_migration_roundtrip.py::test_upgrade_downgrade_upgrade_round_trip
+FAILED tests/test_ac1_migration_roundtrip.py::test_upgrade_head_creates_opportunity_table
+FAILED tests/test_ac1_migration_roundtrip.py::test_stub_tables_exist_for_the_foreign_keys
+FAILED tests/test_ac1_migration_roundtrip.py::test_upgrade_head_uses_expected_column_types
+FAILED tests/test_ac1_migration_roundtrip.py::test_downgrade_base_removes_the_opportunity_table
+FAILED tests/test_ac2_lost_reason_check.py::test_lost_without_reason_is_rejected
+FAILED tests/test_ac2_lost_reason_check.py::test_unknown_stage_is_rejected - ...
+FAILED tests/test_ac2_lost_reason_check.py::test_unknown_lost_reason_is_rejected
+FAILED tests/test_ac2_lost_reason_check.py::test_open_stage_without_reason_is_accepted
+FAILED tests/test_ac2_lost_reason_check.py::test_lost_with_reason_is_accepted
+FAILED tests/test_ac2_lost_reason_check.py::test_win_probability_outside_range_is_rejected
+FAILED tests/test_ac4_foreign_keys.py::test_both_foreign_keys_are_removed_after_downgrade
+FAILED tests/test_ac4_foreign_keys.py::test_valid_pointers_are_accepted - sql...
+FAILED tests/test_ac4_foreign_keys.py::test_foreign_keys_are_enforced_after_upgrade
+FAILED tests/test_ac4_foreign_keys.py::test_both_foreign_keys_exist_after_upgrade
+FAILED tests/test_ac3_amount_bigint.py::test_negative_seats_and_area_are_rejected
+FAILED tests/test_ac3_amount_bigint.py::test_amount_column_is_bigint - KeyErr...
+FAILED tests/test_ac3_amount_bigint.py::test_amount_above_int32_is_accepted
+FAILED tests/test_ac3_amount_bigint.py::test_negative_amount_is_rejected - sq...
+FAILED tests/test_ac3_amount_bigint.py::test_zero_amount_is_accepted - sqlalc...
+FAILED tests/test_indexes.py::test_unindexed_column_does_not_use_a_pipeline_index
+FAILED tests/test_indexes.py::test_three_pipeline_indexes_exist_with_declared_columns
+FAILED tests/test_indexes.py::test_company_query_uses_the_company_index - sql...
+FAILED tests/test_indexes.py::test_stage_close_query_uses_the_stage_close_index
+FAILED tests/test_indexes.py::test_owner_stage_query_uses_the_owner_stage_index
+======================= 26 failed in 105.46s (0:01:45) ========================
