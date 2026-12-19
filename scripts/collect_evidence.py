@@ -63,12 +63,18 @@ def scrub(value: str) -> str:
     return WINDOWS_PATH.sub("<path>", value)
 
 
-def run(argv: list[str], extra_env: dict[str, str] | None = None) -> tuple[int, str]:
+def run(
+    argv: list[str],
+    extra_env: dict[str, str] | None = None,
+    unset_env: tuple[str, ...] = (),
+) -> tuple[int, str]:
     """Run one command in the repository root and return (exit code, scrubbed output)."""
     env = dict(os.environ)
     env["PYTHONIOENCODING"] = "utf-8"
     if extra_env:
         env.update(extra_env)
+    for name in unset_env:
+        env.pop(name, None)
     completed = subprocess.run(
         argv,
         cwd=str(REPO_ROOT),
@@ -83,7 +89,12 @@ def run(argv: list[str], extra_env: dict[str, str] | None = None) -> tuple[int, 
     return completed.returncode, scrub(completed.stdout)
 
 
-def write_log(name: str, commands: list[str], body: str) -> None:
+def write_log(
+    name: str,
+    commands: list[str],
+    body: str,
+    notes: list[str] | None = None,
+) -> None:
     """Write one evidence log with a reproducible header."""
     EVIDENCE.mkdir(exist_ok=True)
     header = [
@@ -91,8 +102,10 @@ def write_log(name: str, commands: list[str], body: str) -> None:
         "DSN: " + MASKED_DSN,
         "python: Python " + platform.python_version() + " (" + Path(sys.executable).name + ")",
         "schema: " + SCHEMA,
-        "commands:",
     ]
+    if notes:
+        header += notes
+    header += ["commands:"]
     header += ["  " + command for command in commands]
     content = "\n".join(header) + "\n\n" + body.rstrip() + "\n"
     (EVIDENCE / name).write_text(content, encoding="utf-8")
@@ -212,6 +225,21 @@ def main() -> int:
     )
     if code != 0:
         failures.append("07-pytest exit " + str(code))
+
+    # Offline contract tests: remove PG16_URL from the child environment so the
+    # live suite must skip while the metadata / migration-SQL / pin unit tests run.
+    code, output = run(
+        [PYTHON, "-m", "pytest", "-q", "-p", "no:randomly"],
+        unset_env=("PG16_URL",),
+    )
+    write_log(
+        "08-offline-tests.log",
+        ["PG16_URL unset; python -m pytest -q -p no:randomly"],
+        output,
+        notes=["mode: offline contract tests (no PG16_URL, no database connection)"],
+    )
+    if code != 0:
+        failures.append("08-offline exit " + str(code))
 
     engine = make_engine(database_url())
     with engine.begin() as conn:

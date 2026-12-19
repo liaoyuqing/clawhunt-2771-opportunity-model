@@ -1,0 +1,37 @@
+evidence/08-offline-tests.log
+DSN: postgresql+psycopg://***@***:5433/***
+python: Python 3.11.9 (python.exe)
+schema: ch2771_verify
+mode: offline contract tests (no PG16_URL, no database connection)
+commands:
+  PG16_URL unset; python -m pytest -q -p no:randomly
+
+ssssssssssssssssssssssssss...........                                    [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_ac1_migration_roundtrip.py:36: PG16_URL is not set: these tests need a live PostgreSQL 16 database
+SKIPPED [1] tests\test_ac1_migration_roundtrip.py:43: PG16_URL is not set: these tests need a live PostgreSQL 16 database
+SKIPPED [1] tests\test_ac1_migration_roundtrip.py:64: PG16_URL is not set: these tests need a live PostgreSQL 16 database
+SKIPPED [1] tests\test_ac1_migration_roundtrip.py:73: PG16_URL is not set: these tests need a live PostgreSQL 16 database
+SKIPPED [1] tests\test_ac1_migration_roundtrip.py:85: PG16_URL is not set: these tests need a live PostgreSQL 16 database
+SKIPPED [1] tests\test_ac1_migration_roundtrip.py:90: PG16_URL is not set: these tests need a live PostgreSQL 16 database
+SKIPPED [1] tests\test_ac2_lost_reason_check.py:13: PG16_URL is not set: these tests need a live PostgreSQL 16 database
+SKIPPED [1] tests\test_ac2_lost_reason_check.py:23: PG16_URL is not set: these tests need a live PostgreSQL 16 database
+SKIPPED [1] tests\test_ac2_lost_reason_check.py:29: PG16_URL is not set: these tests need a live PostgreSQL 16 database
+SKIPPED [1] tests\test_ac2_lost_reason_check.py:35: PG16_URL is not set: these tests need a live PostgreSQL 16 database
+SKIPPED [1] tests\test_ac2_lost_reason_check.py:42: PG16_URL is not set: these tests need a live PostgreSQL 16 database
+SKIPPED [1] tests\test_ac2_lost_reason_check.py:49: PG16_URL is not set: these tests need a live PostgreSQL 16 database
+SKIPPED [1] tests\test_ac3_amount_bigint.py:13: PG16_URL is not set: these tests need a live PostgreSQL 16 database
+SKIPPED [1] tests\test_ac3_amount_bigint.py:33: PG16_URL is not set: these tests need a live PostgreSQL 16 database
+SKIPPED [1] tests\test_ac3_amount_bigint.py:41: PG16_URL is not set: these tests need a live PostgreSQL 16 database
+SKIPPED [1] tests\test_ac3_amount_bigint.py:46: PG16_URL is not set: these tests need a live PostgreSQL 16 database
+SKIPPED [1] tests\test_ac3_amount_bigint.py:52: PG16_URL is not set: these tests need a live PostgreSQL 16 database
+SKIPPED [1] tests\test_ac4_foreign_keys.py:18: PG16_URL is not set: these tests need a live PostgreSQL 16 database
+SKIPPED [1] tests\test_ac4_foreign_keys.py:29: PG16_URL is not set: these tests need a live PostgreSQL 16 database
+SKIPPED [1] tests\test_ac4_foreign_keys.py:41: PG16_URL is not set: these tests need a live PostgreSQL 16 database
+SKIPPED [1] tests\test_ac4_foreign_keys.py:62: PG16_URL is not set: these tests need a live PostgreSQL 16 database
+SKIPPED [1] tests\test_indexes.py:15: PG16_URL is not set: these tests need a live PostgreSQL 16 database
+SKIPPED [1] tests\test_indexes.py:23: PG16_URL is not set: these tests need a live PostgreSQL 16 database
+SKIPPED [1] tests\test_indexes.py:36: PG16_URL is not set: these tests need a live PostgreSQL 16 database
+SKIPPED [1] tests\test_indexes.py:49: PG16_URL is not set: these tests need a live PostgreSQL 16 database
+SKIPPED [1] tests\test_indexes.py:61: PG16_URL is not set: these tests need a live PostgreSQL 16 database
+11 passed, 26 skipped in 0.06s

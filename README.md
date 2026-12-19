@@ -15,8 +15,8 @@ crm/
 scripts/
   inspect_schema.py         打印列、类型、约束、索引（取证用）
   explain_demo.py           造 2 万行虚拟数据并跑 EXPLAIN
-  collect_evidence.py       一次跑完升级/检查/降级/EXPLAIN/pytest 并落 evidence/
-tests/                      26 个 pytest 用例，覆盖 4 条验收标准与索引命中
+  collect_evidence.py       一次跑完升级/检查/降级/EXPLAIN/pytest/离线契约测试并落 evidence/
+tests/                      37 个 pytest 用例：26 个 live PG16 用例 + 11 个离线契约用例
 evidence/                   上述脚本产出的真实日志（正文数字均出自这里）
 ```
 
@@ -34,7 +34,7 @@ python -m pip install -r requirements.txt
 
 | 变量 | 必填 | 说明 |
 | --- | --- | --- |
-| `PG16_URL` | 是 | SQLAlchemy DSN，示例（打码）：`postgresql+psycopg://***@***:5433/***` |
+| `PG16_URL` | live 测试/迁移：是；离线契约测试：否 | SQLAlchemy DSN，示例（打码）：`postgresql+psycopg://***@***:5433/***` |
 | `PG16_SCHEMA` | 否 | 迁移/脚本固定使用的 schema；不设则用连接默认 schema |
 
 `alembic.ini` 里不写连接串，`crm/migrations/env.py` 从 `PG16_URL` 读取，
@@ -190,11 +190,44 @@ alembic downgrade base        # 清空
 
 ## 7. 测试
 
+两种运行方式：
+
+### 7.1 离线契约测试（不设 `PG16_URL`，不连数据库）
+
 ```bash
-python -m pytest -q -p no:randomly     # 26 passed
+python -m pytest -q -p no:randomly   # 不设置 PG16_URL；实测 11 passed, 26 skipped in 0.06s
 ```
 
-每个用例自建独立 schema 并跑真实 Alembic 升级，不 mock 数据库：`MigrationHarness` 使用
+`tests/test_offline_contract.py` 含 11 个离线用例，几秒内结束，不是数据库行为的替代品，而是让 ORM 元数据、
+迁移 SQL 与 `pin_search_path` 契约在无 PostgreSQL 的环境下也能被独立复验：
+
+- ORM 元数据（5 例）：`expected_first_year_amount_fen` 为 `BigInteger`；`crm_opportunity` 的 9 条 CHECK 名称与
+  `sqltext` 齐全（含 `stage <> 'lost' OR lost_reason IS NOT NULL`、金额 `>= 0` 等）；编译出的 PostgreSQL DDL
+  含 `BIGINT`、CHECK 名、两条补建外键的名称/引用 `crm_opportunity.id`/`ON DELETE SET NULL`。
+- 迁移离线 SQL（3 例）：`MigrationContext.configure(dialect_name='postgresql', opts={'as_sql': True,
+  'literal_binds': True, 'output_buffer': StringIO()})` + `Operations` 离线执行 `0001`、`0002` 的 `upgrade()`，
+  断言建表、两条补建外键 `ADD CONSTRAINT ... FOREIGN KEY ... REFERENCES crm_opportunity ... ON DELETE SET NULL`、
+  CHECK 名与三条索引；再执行 `0002` 的 `downgrade()`，断言两条外键 `DROP CONSTRAINT`、两条反向指针列
+  `DROP COLUMN`、三条索引 `DROP INDEX` 与 `DROP TABLE crm_opportunity`（金额列随表移除，实现里没有单列
+  `DROP COLUMN expected_first_year_amount_fen`，测试按真实迁移断言）；`ScriptDirectory` 唯一 head 为 `0002`，
+  版本链 `0002 -> 0001`。
+- 引擎/夹具契约（3 例）：mock 连接验证 `pin_search_path` 先执行 `SET LOCAL search_path TO "<schema>"` 再执行
+  `SELECT current_schema()`，匹配时返回 schema，不匹配或返回 None 时抛带期望值/实际值的 `RuntimeError`；
+  源码、AST 与 monkeypatch 验证 `make_engine` 不传 `connect_args`/`options` 且把 PIN 函数注册到
+  `begin` 事件。
+
+未设置 `PG16_URL` 时，26 个 live 用例由自身 `skipif` 跳过并给出原因；离线证据见 `evidence/08-offline-tests.log`。
+
+### 7.2 live PG16 测试（需设置 `PG16_URL`）
+
+```bash
+export PG16_URL='postgresql+psycopg://***@***:5433/***'
+python -m pytest -q -p no:randomly   # 实测 37 passed in 98.29s (0:01:38)
+```
+
+以上是独立实跑；`python scripts/collect_evidence.py` 内部以 `python -m pytest -v` 重新运行时，日志
+`evidence/07-pytest.log` 记录为 `37 passed in 100.03s (0:01:40)`（26 个 live + 11 个离线；耗时随环境波动）。
+每个 live 用例自建独立 schema 并跑真实 Alembic 升级，不 mock 数据库：`MigrationHarness` 使用
 `crm.db.make_engine(url, schema)`，每个事务显式 `SET LOCAL search_path` 并校验 `current_schema()`，
 fixture 先 `verify_schema()`，不符立即报错；结束后 `DROP SCHEMA ... CASCADE`。
 
@@ -205,6 +238,7 @@ fixture 先 `verify_schema()`，不符立即报错；结束后 `DROP SCHEMA ... 
 | AC3 金额列 bigint 且负数被拒 | `tests/test_ac3_amount_bigint.py` | 5 | 列类型 bigint；-1 被拒；0 与 2^31 可写；负工位/负面积被拒 |
 | AC4 两条补建外键 upgrade 后有、downgrade 后无 | `tests/test_ac4_foreign_keys.py` | 4 | 外键存在、写入不存在 ID 被拒、合法指针可写、降级后消失 |
 | 索引存在且被命中 | `tests/test_indexes.py` | 5 | 索引列顺序；三条查询走对应索引；无索引列做反证 |
+| 离线契约（ORM 元数据 / 迁移 SQL / pin 与引擎） | `tests/test_offline_contract.py` | 11 | 不设 `PG16_URL` 也运行；不连库，详见 §7.1 |
 
 ## 8. 索引命中实测（EXPLAIN）
 
@@ -214,23 +248,23 @@ fixture 先 `verify_schema()`，不符立即报错；结束后 `DROP SCHEMA ... 
 ```text
 Q1 stage + expected_close_date 区间
   ->  Bitmap Index Scan on ix_crm_opportunity_org_stage_close
-        Index Cond: ((org_id = '...') AND ((stage)::text = 'proposal') AND (expected_close_date >= '2026-02-06') AND (expected_close_date <= '2026-06-06'))
-        rows=167  Execution Time: 0.244 ms
+        Index Cond: ((org_id = '...') AND ((stage)::text = 'proposal') AND (expected_close_date >= '2026-02-18') AND (expected_close_date <= '2026-06-18'))
+        rows=167  Execution Time: 0.243 ms
 
 Q2 owner + stage
   ->  Bitmap Index Scan on ix_crm_opportunity_org_owner_stage
-        rows=33   Execution Time: 0.107 ms
+        rows=33   Execution Time: 0.085 ms
 
 Q3 company
   ->  Bitmap Index Scan on ix_crm_opportunity_org_company
-        rows=500  Execution Time: 0.668 ms
+        rows=500  Execution Time: 0.650 ms
 
 Q4 反证：name + lost_reason（无可用索引，强制关 seqscan 仍全表扫）
   Seq Scan on crm_opportunity
-        Rows Removed by Filter: 19999   Execution Time: 4.124 ms
+        Rows Removed by Filter: 19999   Execution Time: 4.118 ms
 ```
 
-规划器默认就选中索引；Q1 在 `enable_seqscan=off` 下同为 Bitmap Index Scan（0.264 ms），
+规划器默认就选中索引；Q1 在 `enable_seqscan=off` 下同为 Bitmap Index Scan（0.245 ms），
 说明不是靠参数逼出来的。Q4 用同一张表、同样 2 万行做反向对照：没有匹配索引时只能全表扫，
 因此 Q1–Q3 的索引扫描不是数据量太小导致的假象。
 
@@ -244,7 +278,7 @@ Q4 反证：name + lost_reason（无可用索引，强制关 seqscan 仍全表�
 
 ## 10. 证据
 
-`evidence/` 下 7 份日志由 `python scripts/collect_evidence.py` 一次生成，DSN 统一打码为
+`evidence/` 下 8 份日志由 `python scripts/collect_evidence.py` 一次生成（08 在子进程中移除 `PG16_URL` 后运行），DSN 统一打码为
 `postgresql+psycopg://***@***:5433/***`，不含主机、口令与本机路径：
 
 | 文件 | 内容 |
@@ -255,4 +289,5 @@ Q4 反证：name + lost_reason（无可用索引，强制关 seqscan 仍全表�
 | `04-alembic-downgrade-upgrade.log` | 降级到 0001/base 再升回 head |
 | `05-schema-inspect.log` | 24 列类型、9 条 CHECK、5 条外键、3 条索引 |
 | `06-explain.log` | 20000 行下的 EXPLAIN 与索引命中 |
-| `07-pytest.log` | 26 passed 明细 |
+| `07-pytest.log` | 37 passed 明细（26 个 live + 11 个离线） |
+| `08-offline-tests.log` | 不设 `PG16_URL` 的离线契约测试：11 passed, 26 skipped（live 用例按 skipif 跳过） |
