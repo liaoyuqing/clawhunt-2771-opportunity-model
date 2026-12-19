@@ -40,7 +40,19 @@ python -m pip install -r requirements.txt
 `alembic.ini` 里不写连接串，`crm/migrations/env.py` 从 `PG16_URL` 读取，
 并把搜索路径收敛到 `PG16_SCHEMA`（不挂 `public`）。原因是宿主库可能是共享库：
 `public` 下别人的表会被 autogenerate 当成「应删除的表」，产生假漂移。
-测试不使用共享 schema：每个测试用例自建 `ch2771_<随机后缀>` schema，结束时 `DROP ... CASCADE`。
+
+收敛方式不依赖 libpq 的 `options=-csearch_path=...` 连接参数（部分驱动/环境不会转发它）：
+`crm/db.py` 的 `make_engine(dsn, schema)` 在引擎的 SQLAlchemy `begin` 事件里，对每个新事务
+（`engine.begin()`、`engine.connect()` 的 autobegin、ORM `Session`）先执行
+`SET LOCAL search_path TO "<schema>"`，紧接着用 `SELECT current_schema()` 校验；返回值不等于
+目标 schema 就抛 `RuntimeError`（带期望值与实际值），不会静默落到 `public` 或返回空表集合。
+`SET LOCAL` 随事务提交/回滚失效，连接归还连接池后不会泄漏 schema，下一次事务会重新设置并校验。
+`crm/migrations/env.py` 的 `version_table_schema` 与 `config.attributes["schema"]` 机制保持不变，
+CLI 在线迁移同样经 `make_engine(..., target_schema())`。
+
+测试不使用共享 schema：每个测试用例自建 `ch2771_<随机后缀>` schema，`MigrationHarness` 复用同一个
+`make_engine`，fixture 建好 schema 后先调用 `verify_schema()` 确认 `current_schema()` 等于本夹具 schema，
+再用真实 Alembic 迁移；结束时 `DROP ... CASCADE`。
 
 ## 4. 数据模型
 
@@ -179,10 +191,12 @@ alembic downgrade base        # 清空
 ## 7. 测试
 
 ```bash
-python -m pytest -q     # 26 passed
+python -m pytest -q -p no:randomly     # 26 passed
 ```
 
-每个用例自建独立 schema 并跑真实 Alembic 升级，不 mock 数据库；结束后 `DROP SCHEMA ... CASCADE`。
+每个用例自建独立 schema 并跑真实 Alembic 升级，不 mock 数据库：`MigrationHarness` 使用
+`crm.db.make_engine(url, schema)`，每个事务显式 `SET LOCAL search_path` 并校验 `current_schema()`，
+fixture 先 `verify_schema()`，不符立即报错；结束后 `DROP SCHEMA ... CASCADE`。
 
 | 验收标准 | 用例文件 | 用例数 | 断言要点 |
 | --- | --- | --- | --- |
@@ -200,23 +214,23 @@ python -m pytest -q     # 26 passed
 ```text
 Q1 stage + expected_close_date 区间
   ->  Bitmap Index Scan on ix_crm_opportunity_org_stage_close
-        Index Cond: ((org_id = '...') AND ((stage)::text = 'proposal') AND (expected_close_date >= '2026-01-31') AND (expected_close_date <= '2026-05-31'))
-        rows=167  Execution Time: 0.418 ms
+        Index Cond: ((org_id = '...') AND ((stage)::text = 'proposal') AND (expected_close_date >= '2026-02-06') AND (expected_close_date <= '2026-06-06'))
+        rows=167  Execution Time: 0.244 ms
 
 Q2 owner + stage
   ->  Bitmap Index Scan on ix_crm_opportunity_org_owner_stage
-        rows=33   Execution Time: 0.099 ms
+        rows=33   Execution Time: 0.107 ms
 
 Q3 company
   ->  Bitmap Index Scan on ix_crm_opportunity_org_company
-        rows=500  Execution Time: 0.706 ms
+        rows=500  Execution Time: 0.668 ms
 
 Q4 反证：name + lost_reason（无可用索引，强制关 seqscan 仍全表扫）
   Seq Scan on crm_opportunity
-        Rows Removed by Filter: 19999   Execution Time: 5.702 ms
+        Rows Removed by Filter: 19999   Execution Time: 4.124 ms
 ```
 
-规划器默认就选中索引；Q1 在 `enable_seqscan=off` 下同为 Bitmap Index Scan（0.300 ms），
+规划器默认就选中索引；Q1 在 `enable_seqscan=off` 下同为 Bitmap Index Scan（0.264 ms），
 说明不是靠参数逼出来的。Q4 用同一张表、同样 2 万行做反向对照：没有匹配索引时只能全表扫，
 因此 Q1–Q3 的索引扫描不是数据量太小导致的假象。
 

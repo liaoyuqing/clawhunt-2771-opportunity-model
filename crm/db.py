@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 import os
-from typing import Any
 
-from sqlalchemy import MetaData, create_engine
-from sqlalchemy.engine import Engine
+from sqlalchemy import MetaData, create_engine, event
+from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.orm import DeclarativeBase, Session
 
 # Deterministic constraint and index names, so the migration and the metadata
@@ -48,16 +47,48 @@ def mask_dsn(dsn: str) -> str:
     return MASKED_DSN
 
 
+def pin_search_path(connection: Connection, schema: str) -> str:
+    """Pin the connection's current transaction to *schema* and prove it took effect.
+
+    The statement is issued as explicit SQL inside the transaction instead of a
+    libpq ``options='-csearch_path=...'`` connect argument: some driver builds do
+    not forward ``options``, which silently leaves sessions in ``public``.
+    ``SET LOCAL`` ends with the transaction, so a pooled connection never leaks
+    the schema into a later checkout.  The follow-up ``SELECT current_schema()``
+    turns a missing or unusable schema into a loud error rather than a quiet
+    empty result set.  Returns the verified schema name.
+    """
+    quoted = connection.dialect.identifier_preparer.quote(schema)
+    connection.exec_driver_sql(f"SET LOCAL search_path TO {quoted}")
+    actual = connection.exec_driver_sql("SELECT current_schema()").scalar_one()
+    if actual != schema:
+        raise RuntimeError(
+            f"search_path pin failed for this transaction: expected "
+            f"current_schema() = {schema!r}, got {actual!r}; refusing to continue "
+            "against an unexpected schema"
+        )
+    return actual
+
+
 def make_engine(dsn: str | None = None, schema: str | None = None) -> Engine:
-    """Build an engine, optionally pinned to an isolated schema via search_path."""
+    """Build an engine, optionally pinned to an isolated schema.
+
+    When *schema* is given, every new transaction on the engine -
+    ``engine.begin()``, the implicit begin of ``engine.connect()`` / ``Session``,
+    and Alembic's online migration connection - first runs
+    ``SET LOCAL search_path TO "<schema>"`` and checks ``current_schema()``.
+    Only the isolated schema is on the path: the hosting database may be shared,
+    and anything visible to Alembic's autogenerate would show up as a spurious
+    "removed table" diff.
+    """
     url = dsn or database_url()
-    connect_args: dict[str, Any] = {}
+    engine = create_engine(url, pool_pre_ping=True, future=True)
     if schema:
-        # Only the isolated schema is on the path: the hosting database may be
-        # shared, and anything visible to Alembic's autogenerate would show up as
-        # a spurious "removed table" diff.
-        connect_args["options"] = f"-csearch_path={schema}"
-    return create_engine(url, connect_args=connect_args, pool_pre_ping=True, future=True)
+        def _pin_search_path(conn: Connection) -> None:
+            pin_search_path(conn, schema)
+
+        event.listen(engine, "begin", _pin_search_path)
+    return engine
 
 
 def make_session(engine: Engine) -> Session:

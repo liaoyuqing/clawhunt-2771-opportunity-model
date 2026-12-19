@@ -38,75 +38,75 @@ ix_crm_opportunity_org_stage_close
 ==============================================================================
 query targets: one real row per index
 ==============================================================================
-Q1 org=86c44862-5ddc-4a9c-b1f7-e68802ba87cd stage=proposal close 2026-01-31..2026-05-31
-Q2 org=0c3d751f-c14a-4f68-bc54-a2b5be592f5c owner=14f8e454-f602-409d-bab5-cf53bd416d74 stage=negotiation
-Q3 org=0c3d751f-c14a-4f68-bc54-a2b5be592f5c company=3dc7eb0c-ab91-45a6-b062-a6da76fbbb58
+Q1 org=422fdedc-a019-429b-bcea-884cd46c3e23 stage=proposal close 2026-02-06..2026-06-06
+Q2 org=1e2c3200-533d-4925-a9c4-89f851c4a88a owner=6f122f2e-530a-413d-a84a-fa33ea1c0da4 stage=negotiation
+Q3 org=029ad4de-7c62-4ba7-a817-b1872d752e4d company=c8306cb5-be27-4e20-966d-035eeff799d8
 Q4 name=Fictional opportunity 000005 lost_reason=price
 
 ==============================================================================
 Q1 stage + expected close date (planner default)
 ==============================================================================
 -- Q1 as the planner chooses
---   SELECT id, name FROM crm_opportunity WHERE org_id = '86c44862-5ddc-4a9c-b1f7-e68802ba87cd' AND stage = 'proposal' AND expected_close_date BETWEEN DATE '2026-01-31' AND DATE '2026-05-31'
-   Bitmap Heap Scan on crm_opportunity  (cost=5.14..165.86 rows=56 width=45) (actual time=0.041..0.237 rows=167 loops=1)
-     Recheck Cond: ((org_id = '86c44862-5ddc-4a9c-b1f7-e68802ba87cd'::uuid) AND ((stage)::text = 'proposal'::text) AND (expected_close_date >= '2026-01-31'::date) AND (expected_close_date <= '2026-05-31'::date))
+--   SELECT id, name FROM crm_opportunity WHERE org_id = '422fdedc-a019-429b-bcea-884cd46c3e23' AND stage = 'proposal' AND expected_close_date BETWEEN DATE '2026-02-06' AND DATE '2026-06-06'
+   Bitmap Heap Scan on crm_opportunity  (cost=5.14..165.86 rows=56 width=45) (actual time=0.042..0.224 rows=167 loops=1)
+     Recheck Cond: ((org_id = '422fdedc-a019-429b-bcea-884cd46c3e23'::uuid) AND ((stage)::text = 'proposal'::text) AND (expected_close_date >= '2026-02-06'::date) AND (expected_close_date <= '2026-06-06'::date))
      Heap Blocks: exact=167
      Buffers: shared hit=169
-     ->  Bitmap Index Scan on ix_crm_opportunity_org_stage_close  (cost=0.00..5.13 rows=56 width=0) (actual time=0.020..0.020 rows=167 loops=1)
-           Index Cond: ((org_id = '86c44862-5ddc-4a9c-b1f7-e68802ba87cd'::uuid) AND ((stage)::text = 'proposal'::text) AND (expected_close_date >= '2026-01-31'::date) AND (expected_close_date <= '2026-05-31'::date))
+     ->  Bitmap Index Scan on ix_crm_opportunity_org_stage_close  (cost=0.00..5.13 rows=56 width=0) (actual time=0.021..0.021 rows=167 loops=1)
+           Index Cond: ((org_id = '422fdedc-a019-429b-bcea-884cd46c3e23'::uuid) AND ((stage)::text = 'proposal'::text) AND (expected_close_date >= '2026-02-06'::date) AND (expected_close_date <= '2026-06-06'::date))
            Buffers: shared hit=2
    Planning:
      Buffers: shared hit=9
-   Planning Time: 0.152 ms
-   Execution Time: 0.264 ms
+   Planning Time: 0.154 ms
+   Execution Time: 0.244 ms
 
 
 ==============================================================================
 Q1 stage + expected close date (enable_seqscan = off)
 ==============================================================================
 -- Q1 with sequential scans discouraged
---   SELECT id, name FROM crm_opportunity WHERE org_id = '86c44862-5ddc-4a9c-b1f7-e68802ba87cd' AND stage = 'proposal' AND expected_close_date BETWEEN DATE '2026-01-31' AND DATE '2026-05-31'
-   Bitmap Heap Scan on crm_opportunity  (cost=5.14..165.86 rows=56 width=45) (actual time=0.047..0.239 rows=167 loops=1)
-     Recheck Cond: ((org_id = '86c44862-5ddc-4a9c-b1f7-e68802ba87cd'::uuid) AND ((stage)::text = 'proposal'::text) AND (expected_close_date >= '2026-01-31'::date) AND (expected_close_date <= '2026-05-31'::date))
+--   SELECT id, name FROM crm_opportunity WHERE org_id = '422fdedc-a019-429b-bcea-884cd46c3e23' AND stage = 'proposal' AND expected_close_date BETWEEN DATE '2026-02-06' AND DATE '2026-06-06'
+   Bitmap Heap Scan on crm_opportunity  (cost=5.14..165.86 rows=56 width=45) (actual time=0.048..0.238 rows=167 loops=1)
+     Recheck Cond: ((org_id = '422fdedc-a019-429b-bcea-884cd46c3e23'::uuid) AND ((stage)::text = 'proposal'::text) AND (expected_close_date >= '2026-02-06'::date) AND (expected_close_date <= '2026-06-06'::date))
      Heap Blocks: exact=167
      Buffers: shared hit=169
-     ->  Bitmap Index Scan on ix_crm_opportunity_org_stage_close  (cost=0.00..5.13 rows=56 width=0) (actual time=0.023..0.024 rows=167 loops=1)
-           Index Cond: ((org_id = '86c44862-5ddc-4a9c-b1f7-e68802ba87cd'::uuid) AND ((stage)::text = 'proposal'::text) AND (expected_close_date >= '2026-01-31'::date) AND (expected_close_date <= '2026-05-31'::date))
+     ->  Bitmap Index Scan on ix_crm_opportunity_org_stage_close  (cost=0.00..5.13 rows=56 width=0) (actual time=0.026..0.026 rows=167 loops=1)
+           Index Cond: ((org_id = '422fdedc-a019-429b-bcea-884cd46c3e23'::uuid) AND ((stage)::text = 'proposal'::text) AND (expected_close_date >= '2026-02-06'::date) AND (expected_close_date <= '2026-06-06'::date))
            Buffers: shared hit=2
-   Planning Time: 0.087 ms
-   Execution Time: 0.262 ms
+   Planning Time: 0.116 ms
+   Execution Time: 0.264 ms
 
 
 ==============================================================================
 Q2 owner + stage
 ==============================================================================
 -- Q2 as the planner chooses
---   SELECT id, name FROM crm_opportunity WHERE org_id = '0c3d751f-c14a-4f68-bc54-a2b5be592f5c' AND owner_user_id = '14f8e454-f602-409d-bab5-cf53bd416d74' AND stage = 'negotiation'
-   Bitmap Heap Scan on crm_opportunity  (cost=4.33..15.67 rows=3 width=45) (actual time=0.030..0.075 rows=34 loops=1)
-     Recheck Cond: ((org_id = '0c3d751f-c14a-4f68-bc54-a2b5be592f5c'::uuid) AND (owner_user_id = '14f8e454-f602-409d-bab5-cf53bd416d74'::uuid) AND ((stage)::text = 'negotiation'::text))
-     Heap Blocks: exact=34
-     Buffers: shared hit=36
-     ->  Bitmap Index Scan on ix_crm_opportunity_org_owner_stage  (cost=0.00..4.32 rows=3 width=0) (actual time=0.022..0.022 rows=34 loops=1)
-           Index Cond: ((org_id = '0c3d751f-c14a-4f68-bc54-a2b5be592f5c'::uuid) AND (owner_user_id = '14f8e454-f602-409d-bab5-cf53bd416d74'::uuid) AND ((stage)::text = 'negotiation'::text))
+--   SELECT id, name FROM crm_opportunity WHERE org_id = '1e2c3200-533d-4925-a9c4-89f851c4a88a' AND owner_user_id = '6f122f2e-530a-413d-a84a-fa33ea1c0da4' AND stage = 'negotiation'
+   Bitmap Heap Scan on crm_opportunity  (cost=4.33..15.67 rows=3 width=45) (actual time=0.040..0.080 rows=33 loops=1)
+     Recheck Cond: ((org_id = '1e2c3200-533d-4925-a9c4-89f851c4a88a'::uuid) AND (owner_user_id = '6f122f2e-530a-413d-a84a-fa33ea1c0da4'::uuid) AND ((stage)::text = 'negotiation'::text))
+     Heap Blocks: exact=33
+     Buffers: shared hit=35
+     ->  Bitmap Index Scan on ix_crm_opportunity_org_owner_stage  (cost=0.00..4.32 rows=3 width=0) (actual time=0.027..0.027 rows=33 loops=1)
+           Index Cond: ((org_id = '1e2c3200-533d-4925-a9c4-89f851c4a88a'::uuid) AND (owner_user_id = '6f122f2e-530a-413d-a84a-fa33ea1c0da4'::uuid) AND ((stage)::text = 'negotiation'::text))
            Buffers: shared hit=2
-   Planning Time: 0.071 ms
-   Execution Time: 0.092 ms
+   Planning Time: 0.134 ms
+   Execution Time: 0.107 ms
 
 
 ==============================================================================
 Q3 company
 ==============================================================================
 -- Q3 as the planner chooses
---   SELECT id, name FROM crm_opportunity WHERE org_id = '0c3d751f-c14a-4f68-bc54-a2b5be592f5c' AND company_id = '3dc7eb0c-ab91-45a6-b062-a6da76fbbb58'
-   Bitmap Heap Scan on crm_opportunity  (cost=4.42..50.25 rows=13 width=45) (actual time=0.137..0.606 rows=500 loops=1)
-     Recheck Cond: ((org_id = '0c3d751f-c14a-4f68-bc54-a2b5be592f5c'::uuid) AND (company_id = '3dc7eb0c-ab91-45a6-b062-a6da76fbbb58'::uuid))
-     Heap Blocks: exact=488
-     Buffers: shared hit=490
-     ->  Bitmap Index Scan on ix_crm_opportunity_org_company  (cost=0.00..4.42 rows=13 width=0) (actual time=0.080..0.080 rows=500 loops=1)
-           Index Cond: ((org_id = '0c3d751f-c14a-4f68-bc54-a2b5be592f5c'::uuid) AND (company_id = '3dc7eb0c-ab91-45a6-b062-a6da76fbbb58'::uuid))
+--   SELECT id, name FROM crm_opportunity WHERE org_id = '029ad4de-7c62-4ba7-a817-b1872d752e4d' AND company_id = 'c8306cb5-be27-4e20-966d-035eeff799d8'
+   Bitmap Heap Scan on crm_opportunity  (cost=4.42..50.25 rows=13 width=45) (actual time=0.144..0.625 rows=500 loops=1)
+     Recheck Cond: ((org_id = '029ad4de-7c62-4ba7-a817-b1872d752e4d'::uuid) AND (company_id = 'c8306cb5-be27-4e20-966d-035eeff799d8'::uuid))
+     Heap Blocks: exact=487
+     Buffers: shared hit=489
+     ->  Bitmap Index Scan on ix_crm_opportunity_org_company  (cost=0.00..4.42 rows=13 width=0) (actual time=0.087..0.088 rows=500 loops=1)
+           Index Cond: ((org_id = '029ad4de-7c62-4ba7-a817-b1872d752e4d'::uuid) AND (company_id = 'c8306cb5-be27-4e20-966d-035eeff799d8'::uuid))
            Buffers: shared hit=2
-   Planning Time: 0.078 ms
-   Execution Time: 0.638 ms
+   Planning Time: 0.123 ms
+   Execution Time: 0.668 ms
 
 
 ==============================================================================
@@ -114,11 +114,11 @@ Q4 reverse control: no pipeline index can serve this filter
 ==============================================================================
 -- Q4 with sequential scans discouraged
 --   SELECT id FROM crm_opportunity WHERE name = 'Fictional opportunity 000005' AND lost_reason = 'price'
-   Seq Scan on crm_opportunity  (cost=10000000000.00..10000000788.00 rows=1 width=16) (actual time=0.014..3.993 rows=1 loops=1)
+   Seq Scan on crm_opportunity  (cost=10000000000.00..10000000788.00 rows=1 width=16) (actual time=0.012..4.107 rows=1 loops=1)
      Filter: (((name)::text = 'Fictional opportunity 000005'::text) AND ((lost_reason)::text = 'price'::text))
      Rows Removed by Filter: 19999
      Buffers: shared hit=488
-   Planning Time: 0.072 ms
-   Execution Time: 4.018 ms
+   Planning Time: 0.097 ms
+   Execution Time: 4.124 ms
 
 schema ch2771_verify_explain dropped

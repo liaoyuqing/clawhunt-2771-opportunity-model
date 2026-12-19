@@ -1,4 +1,8 @@
-"""Fixtures: every test runs Alembic against its own throw-away schema."""
+"""Fixtures: every test runs Alembic against its own throw-away schema.
+
+The schema is pinned with an explicit per-transaction ``SET LOCAL search_path``
+in ``crm.db.make_engine``; the harness verifies ``current_schema()`` up front.
+"""
 
 from __future__ import annotations
 
@@ -13,6 +17,8 @@ from alembic.config import Config
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
+
+from crm.db import make_engine
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -32,9 +38,21 @@ class MigrationHarness:
     def __init__(self, url: str, schema: str) -> None:
         self.url = url
         self.schema = schema
-        self.engine: Engine = create_engine(
-            url, connect_args={"options": f"-csearch_path={schema}"}
-        )
+        # The same engine factory the CLI/Alembic path uses: every transaction
+        # runs SET LOCAL search_path TO "<schema>" and checks current_schema().
+        self.engine: Engine = make_engine(url, schema)
+
+    def verify_schema(self) -> str:
+        """Fail loudly unless a transaction on this engine resolves to self.schema."""
+        with self.engine.begin() as conn:
+            actual = conn.execute(text("SELECT current_schema()")).scalar_one()
+        if actual != self.schema:
+            raise RuntimeError(
+                f"MigrationHarness is bound to schema {self.schema!r} but "
+                f"SELECT current_schema() returned {actual!r}; refusing to run "
+                "against an unexpected schema"
+            )
+        return actual
 
     def config(self) -> Config:
         """Fresh Alembic config; the DSN and the schema travel as attributes."""
@@ -112,6 +130,9 @@ def harness(pg_url: str) -> Iterator[MigrationHarness]:
     admin.dispose()
     runner = MigrationHarness(pg_url, schema)
     try:
+        # Connect once before yielding: a mis-targeted session must fail here,
+        # not surface later as an empty tables()/columns() result.
+        runner.verify_schema()
         yield runner
     finally:
         runner.engine.dispose()
